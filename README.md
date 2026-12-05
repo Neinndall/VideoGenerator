@@ -163,24 +163,6 @@ Generated HUD images and MP4 videos are organized in the application's `Generate
 | **Ctrl + B** | Collapse or expand the navigation sidebar (starts collapsed by default) |
 | **Esc** | Cancel the currently running background task |
 
-## 🛠️ Build from Source
-
-The repository targets **.NET 10 / Avalonia UI 11.2.5** and references the sibling `LeagueToolkit-4.1.0-beta.53` source checkout. Keep that checkout beside the VideoGenerator project when compiling.
-
-From the repository root:
-
-```powershell
-dotnet restore VideoGenerator/VideoGenerator.csproj
-dotnet build VideoGenerator/VideoGenerator.csproj -c Release
-dotnet run --project VideoGenerator/VideoGenerator.csproj -c Release
-```
-
-To run the test suite:
-
-```powershell
-dotnet test VideoGenerator.Tests/VideoGenerator.Tests.csproj -c Release
-```
-
 ## 🤝 Contributing
 
 Open an issue or submit a pull request with a clear description of the problem or feature. For new event-name patterns, include representative folder names and the expected HUD text and icon behavior.
