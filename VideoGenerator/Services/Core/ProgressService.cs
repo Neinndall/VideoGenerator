@@ -8,7 +8,7 @@ namespace VideoGenerator.Services
 {
     public class ProgressService : ObservableObject
     {
-        private const string ReadyStatus = "STABLE - READY";
+        private const string ReadyStatus = "Ready";
         private const string CanceledStatus = "CANCELED - TASK ANNULLED";
 
         private bool _isBusy;

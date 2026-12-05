@@ -73,15 +73,15 @@ namespace VideoGenerator.Views
             {
                 if (_progressService.IsBusy)
                 {
-                    StatusDot.Background = new SolidColorBrush(Color.Parse("#38BDF8"));
+                    StatusTextBlock.Foreground = new SolidColorBrush(Color.Parse("#38BDF8"));
                 }
                 else if (_progressService.StatusText.Contains("CANCELED", StringComparison.OrdinalIgnoreCase))
                 {
-                    StatusDot.Background = new SolidColorBrush(Color.Parse("#F59E0B"));
+                    StatusTextBlock.Foreground = new SolidColorBrush(Color.Parse("#F59E0B"));
                 }
                 else
                 {
-                    StatusDot.Background = new SolidColorBrush(Color.Parse("#34D399"));
+                    StatusTextBlock.Foreground = new SolidColorBrush(Color.Parse("#94A3B8"));
                 }
             }
         }

@@ -2,115 +2,201 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="VideoGenerator.Views.EventRulesView">
 
+  <UserControl.Styles>
+    <Style Selector="Border.mapping-card">
+      <Setter Property="Background" Value="#111722" />
+      <Setter Property="BorderBrush" Value="#1C2433" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.mapping-hero">
+      <Setter Property="Background" Value="#141C2A" />
+      <Setter Property="BorderBrush" Value="#1C2433" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="16,13" />
+    </Style>
+    <Style Selector="Border.hero-icon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Background" Value="#0F233A" />
+      <Setter Property="BorderBrush" Value="#1E3A5F" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+  </UserControl.Styles>
+
   <TabControl x:Name="MappingTabControl">
     <!-- TAB 1: EVENT RULES -->
-    <TabItem Header="Event Rules">
-      <Grid ColumnDefinitions="360,10,*" Margin="0,10,0,0">
-        <!-- Form -->
-        <Border Grid.Column="0" Classes="panel" Padding="14">
-          <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Spacing="10">
-              <TextBlock x:Name="RuleFormTitle" Text="NEW BEHAVIOR RULE" Classes="section-title" />
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M4,6 H20 M4,12 H14 M4,18 H18 M18,10 L21,13 L18,16"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="EVENT RULES" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
 
-              <StackPanel x:Name="FormFieldsPanel" Spacing="8">
-                <StackPanel Spacing="3">
-                  <TextBlock Text="Folder Keyword" FontSize="11" Foreground="#94A3B8" />
-                  <TextBox x:Name="KeywordBox" Watermark="e.g. Recall, FirstEncounter, Kill3D" TextChanged="KeywordBox_TextChanged" />
+      <Grid ColumnDefinitions="380,12,*" Margin="0,12,0,0">
+        <!-- Left Form Card -->
+        <Border Grid.Column="0" Classes="mapping-card">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M4,6 H14 M4,12 H11 M4,18 H14 M17,9 V15 M14,12 H20"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock x:Name="RuleFormTitle"
+                             Text="New behavior rule"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="#F8FAFC" />
+                  <TextBlock x:Name="RuleFormSubtitle"
+                             Text="Map voice-over folder keywords to HUD titles, categories, and icons."
+                             FontSize="11.5"
+                             Foreground="#64748B"
+                             TextWrapping="Wrap" />
                 </StackPanel>
+              </Grid>
+            </Border>
 
-                <StackPanel Spacing="3">
-                  <TextBlock Text="Translation Dictionary Key" FontSize="11" Foreground="#94A3B8" />
-                  <TextBox x:Name="DictKeyBox" Watermark="e.g. event_recall" />
-                </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+              <StackPanel Margin="16,14,16,16" Spacing="12">
+                <StackPanel x:Name="FormFieldsPanel" Spacing="10">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Folder keyword" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <TextBox x:Name="KeywordBox" Watermark="e.g. Recall, FirstEncounter, Kill3D" TextChanged="KeywordBox_TextChanged" />
+                  </StackPanel>
 
-                <StackPanel Spacing="3">
-                  <TextBlock Text="Behavior Category" FontSize="11" Foreground="#94A3B8" />
-                  <ComboBox x:Name="RuleSectionBox" HorizontalAlignment="Stretch">
-                    <ComboBoxItem Content="COMBAT" />
-                    <ComboBoxItem Content="EMOTES" />
-                    <ComboBoxItem Content="MOVEMENT" />
-                    <ComboBoxItem Content="ITEMS" />
-                    <ComboBoxItem Content="PINGS" />
-                    <ComboBoxItem Content="ABILITIES" />
-                    <ComboBoxItem Content="INTERACTIONS" />
-                    <ComboBoxItem Content="SYSTEM" />
-                    <ComboBoxItem Content="OTHER" />
-                  </ComboBox>
-                </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Translation dictionary key" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <TextBox x:Name="DictKeyBox" Watermark="e.g. event_recall" />
+                  </StackPanel>
 
-                <Grid ColumnDefinitions="*,*">
-                  <StackPanel Grid.Column="0" Spacing="3">
-                    <TextBlock Text="Rule Type" FontSize="11" Foreground="#94A3B8" />
-                    <ComboBox x:Name="RuleTypeBox" HorizontalAlignment="Stretch" SelectionChanged="RuleTypeBox_SelectionChanged">
-                      <ComboBoxItem Content="Simple" />
-                      <ComboBoxItem Content="Target" />
-                      <ComboBoxItem Content="Interaction" />
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Behavior category" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <ComboBox x:Name="RuleSectionBox" HorizontalAlignment="Stretch">
+                      <ComboBoxItem Content="COMBAT" />
+                      <ComboBoxItem Content="EMOTES" />
+                      <ComboBoxItem Content="MOVEMENT" />
+                      <ComboBoxItem Content="ITEMS" />
+                      <ComboBoxItem Content="PINGS" />
+                      <ComboBoxItem Content="ABILITIES" />
+                      <ComboBoxItem Content="INTERACTIONS" />
+                      <ComboBoxItem Content="SYSTEM" />
+                      <ComboBoxItem Content="OTHER" />
                     </ComboBox>
                   </StackPanel>
-                  <StackPanel Grid.Column="1" Spacing="3">
-                    <TextBlock Text="Icon Category" FontSize="11" Foreground="#94A3B8" />
-                    <ComboBox x:Name="IconTypeBox" HorizontalAlignment="Stretch">
-                      <ComboBoxItem Content="generic" />
-                      <ComboBoxItem Content="champion" />
-                      <ComboBoxItem Content="item" />
-                      <ComboBoxItem Content="monster" />
-                      <ComboBoxItem Content="skinline" />
-                      <ComboBoxItem Content="system" />
-                    </ComboBox>
+
+                  <Grid ColumnDefinitions="*,10,*">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                      <TextBlock Text="Rule type" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                      <ComboBox x:Name="RuleTypeBox" HorizontalAlignment="Stretch" SelectionChanged="RuleTypeBox_SelectionChanged">
+                        <ComboBoxItem Content="Simple" />
+                        <ComboBoxItem Content="Target" />
+                        <ComboBoxItem Content="Interaction" />
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4">
+                      <TextBlock Text="Icon category" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                      <ComboBox x:Name="IconTypeBox" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="generic" />
+                        <ComboBoxItem Content="champion" />
+                        <ComboBoxItem Content="item" />
+                        <ComboBoxItem Content="monster" />
+                        <ComboBoxItem Content="skinline" />
+                        <ComboBoxItem Content="system" />
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="Icon name or ID (optional)" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <TextBox x:Name="IconLookupBox" Watermark="e.g. Baron, 3089, Danger" />
                   </StackPanel>
-                </Grid>
 
-                <StackPanel Spacing="3">
-                  <TextBlock Text="Icon Name or ID (optional)" FontSize="11" Foreground="#94A3B8" />
-                  <TextBox x:Name="IconLookupBox" Watermark="e.g. Baron, 3089, Danger" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                    <Button x:Name="SaveRuleButton" Classes="accent" Content="Register Rule" Click="AddRule_Click" />
+                    <Button x:Name="CancelEditButton" Classes="subtle" Content="Cancel Edit" IsVisible="False" Click="CancelEdit_Click" />
+                  </StackPanel>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
-                  <Button x:Name="SaveRuleButton" Classes="accent" Content="Register Rule" Click="AddRule_Click" />
-                  <Button x:Name="CancelEditButton" Classes="subtle" Content="Cancel Edit" IsVisible="False" Click="CancelEdit_Click" />
-                </StackPanel>
+                <!-- Inline Translation Composer after adding a rule -->
+                <Border x:Name="TranslationComposer" Classes="well" Padding="12" IsVisible="False">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="ADD HUD TRANSLATIONS (OPTIONAL)" Classes="section-title" />
+                    <TextBlock x:Name="ComposerContextText" FontSize="11" Foreground="#38BDF8" />
+                    <TextBox x:Name="TransKeyBox" IsReadOnly="True" />
+                    <TextBox x:Name="TransENBox" Watermark="English (EN)..." />
+                    <TextBox x:Name="TransESBox" Watermark="Spanish (ES)..." />
+                    <TextBox x:Name="TransTRBox" Watermark="Turkish (TR)..." />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Classes="accent" Content="Save Translations" Click="SaveTranslation_Click" />
+                      <Button Classes="ghost" Content="Skip" Click="SkipTranslation_Click" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
               </StackPanel>
-
-              <!-- Inline Translation Composer after adding a rule -->
-              <Border x:Name="TranslationComposer" Classes="well" Padding="10" IsVisible="False">
-                <StackPanel Spacing="8">
-                  <TextBlock Text="ADD HUD TRANSLATIONS (OPTIONAL)" Classes="section-title" />
-                  <TextBlock x:Name="ComposerContextText" FontSize="11" Foreground="#38BDF8" />
-                  <TextBox x:Name="TransKeyBox" IsReadOnly="True" />
-                  <TextBox x:Name="TransENBox" Watermark="English (EN)..." />
-                  <TextBox x:Name="TransESBox" Watermark="Spanish (ES)..." />
-                  <TextBox x:Name="TransTRBox" Watermark="Turkish (TR)..." />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Classes="accent" Content="Save Translations" Click="SaveTranslation_Click" />
-                    <Button Classes="ghost" Content="Skip" Click="SkipTranslation_Click" />
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
+            </ScrollViewer>
+          </Grid>
         </Border>
 
-        <!-- Rules List -->
-        <Border Grid.Column="2" Classes="panel" Padding="12">
+        <!-- Right Rules Repository Card -->
+        <Border Grid.Column="2" Classes="mapping-card">
           <Grid RowDefinitions="Auto,*">
-            <Grid Grid.Row="0" ColumnDefinitions="*,180,150" Margin="0,0,0,10">
-              <TextBlock Text="RULES REPOSITORY" Classes="section-title" VerticalAlignment="Center" />
-              <TextBox x:Name="RuleSearchBox" Grid.Column="1" Watermark="Search keyword..." TextChanged="RuleSearchBox_TextChanged" Margin="0,0,8,0" />
-              <ComboBox x:Name="RuleRepositoryFilterBox" Grid.Column="2" HorizontalAlignment="Stretch" SelectionChanged="RuleCategoryFilter_SelectionChanged">
-                <ComboBoxItem Content="ALL" />
-                <ComboBoxItem Content="COMBAT" />
-                <ComboBoxItem Content="EMOTES" />
-                <ComboBoxItem Content="MOVEMENT" />
-                <ComboBoxItem Content="ITEMS" />
-                <ComboBoxItem Content="PINGS" />
-                <ComboBoxItem Content="ABILITIES" />
-                <ComboBoxItem Content="INTERACTIONS" />
-                <ComboBoxItem Content="SYSTEM" />
-                <ComboBoxItem Content="OTHER" />
-              </ComboBox>
-            </Grid>
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*,190,145">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M4,6 A2,2 0 0,1 6,4 H18 A2,2 0 0,1 20,6 V18 A2,2 0 0,1 18,20 H6 A2,2 0 0,1 4,18 Z M8,9 H16 M8,13 H16 M8,17 H12"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,12,0">
+                  <TextBlock Text="Rules repository" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Active built-in and custom keyword rules evaluated by the parser."
+                             FontSize="11.5" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBox x:Name="RuleSearchBox"
+                         Grid.Column="2"
+                         Watermark="Search keyword..."
+                         TextChanged="RuleSearchBox_TextChanged"
+                         VerticalAlignment="Center"
+                         Margin="0,0,8,0" />
+                <ComboBox x:Name="RuleRepositoryFilterBox"
+                          Grid.Column="3"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          SelectionChanged="RuleCategoryFilter_SelectionChanged">
+                  <ComboBoxItem Content="ALL" />
+                  <ComboBoxItem Content="COMBAT" />
+                  <ComboBoxItem Content="EMOTES" />
+                  <ComboBoxItem Content="MOVEMENT" />
+                  <ComboBoxItem Content="ITEMS" />
+                  <ComboBoxItem Content="PINGS" />
+                  <ComboBoxItem Content="ABILITIES" />
+                  <ComboBoxItem Content="INTERACTIONS" />
+                  <ComboBoxItem Content="SYSTEM" />
+                  <ComboBoxItem Content="OTHER" />
+                </ComboBox>
+              </Grid>
+            </Border>
 
-            <Border Grid.Row="1" Classes="well" Padding="4">
+            <Border Grid.Row="1" Margin="12" Classes="well" Padding="4">
               <ListBox x:Name="RulesListBox" ItemsSource="{Binding FilteredRules}">
                 <ListBox.ItemTemplate>
                   <DataTemplate>
@@ -145,167 +231,416 @@
     </TabItem>
 
     <!-- TAB 2: GROUPS -->
-    <TabItem Header="Groups">
-      <Grid ColumnDefinitions="340,10,*" Margin="0,10,0,0">
-        <Border Grid.Column="0" Classes="panel" Padding="14">
-          <StackPanel Spacing="10">
-            <TextBlock Text="ADD THEMATIC GROUP" Classes="section-title" />
-            <TextBox x:Name="GroupNameBox" Watermark="Group Name (e.g. Demacia)" />
-            <ComboBox x:Name="GroupCategoryBox" HorizontalAlignment="Stretch">
-              <ComboBoxItem Content="Region" />
-              <ComboBoxItem Content="Class" />
-              <ComboBoxItem Content="Custom" />
-            </ComboBox>
-            <TextBox x:Name="ChampionsBox" Watermark="Comma-separated champions (e.g. Garen, Lux, JarvanIV)" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" VerticalContentAlignment="Top" />
-            <Button Classes="accent" Content="Add Group" HorizontalAlignment="Left" Click="AddGroup_Click" />
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M16,20 V18 A4,4 0 0,0 12,14 H6 A4,4 0 0,0 2,18 V20 M9,10 A3,3 0 1,0 9,4 A3,3 0 0,0 9,10 Z M22,20 V18 A4,4 0 0,0 19,14.2 M16,4.2 A3,3 0 0,1 16,9.8"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="GROUPS" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <Grid ColumnDefinitions="360,12,*" Margin="0,12,0,0">
+        <!-- Left Form Card -->
+        <Border Grid.Column="0" Classes="mapping-card" VerticalAlignment="Top">
+          <StackPanel>
+            <Border Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M16,20 V18 A4,4 0 0,0 12,14 H6 A4,4 0 0,0 2,18 V20 M9,10 A3,3 0 1,0 9,4 A3,3 0 0,0 9,10 Z M20,8 V14 M17,11 H23"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="New thematic group" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Group champions by region, class, or custom theme for dynamic rules."
+                             FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Margin="16,14,16,16" Spacing="10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Group name" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="GroupNameBox" Watermark="e.g. Demacia" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Category" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <ComboBox x:Name="GroupCategoryBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="Region" />
+                  <ComboBoxItem Content="Class" />
+                  <ComboBoxItem Content="Custom" />
+                </ComboBox>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Champions (comma-separated)" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="ChampionsBox"
+                         Watermark="e.g. Garen, Lux, JarvanIV"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="88"
+                         VerticalContentAlignment="Top" />
+              </StackPanel>
+
+              <Button Classes="accent" Content="Add Group" HorizontalAlignment="Left" Margin="0,4,0,0" Click="AddGroup_Click" />
+            </StackPanel>
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="2" Classes="panel" Padding="12">
-          <Border Classes="well" Padding="4">
-            <ListBox ItemsSource="{Binding GroupManager.Groups}">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <Border Padding="10,7">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
-                          <Border Background="#13233A" CornerRadius="4" Padding="6,1">
-                            <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" />
-                          </Border>
-                          <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding IsOfficial}">
-                            <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
-                          </Border>
+        <!-- Right Repository Card -->
+        <Border Grid.Column="2" Classes="mapping-card">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M12,3 L21,8 L12,13 L3,8 Z M3,13 L12,18 L21,13 M3,17 L12,22 L21,17"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="Thematic groups" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Built-in regions and classes alongside your custom champion groups."
+                             FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Margin="12" Classes="well" Padding="4">
+              <ListBox ItemsSource="{Binding GroupManager.Groups}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="10,7">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                            <Border Background="#13233A" CornerRadius="4" Padding="6,1">
+                              <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" />
+                            </Border>
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding IsOfficial}">
+                              <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding ChampionsRaw}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock Text="{Binding ChampionsRaw}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding !IsOfficial}" Click="DeleteGroup_Click" VerticalAlignment="Center" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </Border>
+                        <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding !IsOfficial}" Click="DeleteGroup_Click" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Grid>
         </Border>
       </Grid>
     </TabItem>
 
     <!-- TAB 3: CHAMPIONS & ALIASES -->
-    <TabItem Header="Champions">
-      <Grid ColumnDefinitions="340,10,*" Margin="0,10,0,0">
-        <Border Grid.Column="0" Classes="panel" Padding="14">
-          <StackPanel Spacing="10">
-            <TextBlock Text="ADD CHAMPION ALIAS" Classes="section-title" />
-            <TextBox x:Name="AliasDisplayBox" Watermark="Display Name (e.g. Wukong)" />
-            <TextBox x:Name="AliasInternalBox" Watermark="Internal WAD Name (e.g. MonkeyKing)" />
-            <Button Classes="accent" Content="Add Alias" HorizontalAlignment="Left" Click="AddAlias_Click" />
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M12,3 L14.8,8.7 L21,9.6 L16.5,14 L17.6,20.2 L12,17.2 L6.4,20.2 L7.5,14 L3,9.6 L9.2,8.7 Z"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="CHAMPIONS" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <Grid ColumnDefinitions="360,12,*" Margin="0,12,0,0">
+        <!-- Left Form Card -->
+        <Border Grid.Column="0" Classes="mapping-card" VerticalAlignment="Top">
+          <StackPanel>
+            <Border Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M20,21 V19 A4,4 0 0,0 16,15 H8 A4,4 0 0,0 4,19 V21 M12,11 A4,4 0 1,0 12,3 A4,4 0 0,0 12,11 Z"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="New champion alias" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Map display names to internal Riot WAD champion identifiers."
+                             FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Margin="16,14,16,16" Spacing="10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Display name" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="AliasDisplayBox" Watermark="e.g. Wukong" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Internal WAD name" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="AliasInternalBox" Watermark="e.g. MonkeyKing" />
+              </StackPanel>
+
+              <Button Classes="accent" Content="Add Alias" HorizontalAlignment="Left" Margin="0,4,0,0" Click="AddAlias_Click" />
+            </StackPanel>
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="2" Classes="panel" Padding="12">
-          <Border Classes="well" Padding="4">
-            <ListBox ItemsSource="{Binding AliasManager.Aliases}">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <Border Padding="10,7">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding DisplayName}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
-                          <TextBlock Text="{Binding InternalName, StringFormat='→ {0}'}" FontSize="11.5" Foreground="#38BDF8" VerticalAlignment="Center" />
-                          <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding IsOfficial}">
-                            <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
-                          </Border>
+        <!-- Right Repository Card -->
+        <Border Grid.Column="2" Classes="mapping-card">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M12,3 L14.8,8.7 L21,9.6 L16.5,14 L17.6,20.2 L12,17.2 L6.4,20.2 L7.5,14 L3,9.6 L9.2,8.7 Z"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="Champions &amp; aliases" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Official Riot catalog synchronized from local WADs plus your custom aliases."
+                             FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Margin="12" Classes="well" Padding="4">
+              <ListBox ItemsSource="{Binding AliasManager.Aliases}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="10,7">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding DisplayName}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                            <TextBlock Text="{Binding InternalName, StringFormat='→ {0}'}" FontSize="11.5" Foreground="#38BDF8" VerticalAlignment="Center" />
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding IsOfficial}">
+                              <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding RolesSummary}" FontSize="10.5" Foreground="#64748B" />
                         </StackPanel>
-                        <TextBlock Text="{Binding RolesSummary}" FontSize="10.5" Foreground="#64748B" />
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding !IsOfficial}" Click="DeleteAlias_Click" VerticalAlignment="Center" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </Border>
+                        <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding !IsOfficial}" Click="DeleteAlias_Click" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Grid>
         </Border>
       </Grid>
     </TabItem>
 
     <!-- TAB 4: MONSTERS -->
-    <TabItem Header="Monsters">
-      <Grid ColumnDefinitions="340,10,*" Margin="0,10,0,0">
-        <Border Grid.Column="0" Classes="panel" Padding="14">
-          <StackPanel Spacing="10">
-            <TextBlock Text="ADD CUSTOM MONSTER" Classes="section-title" />
-            <TextBox x:Name="NewMonsterBox" Watermark="Monster name (e.g. Atakhan)" />
-            <Button Classes="accent" Content="Add Monster" HorizontalAlignment="Left" Click="AddMonster_Click" />
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M12,2 C14,6 19,8 19,14 A7,7 0 0,1 5,14 C5,10 8,7.5 9.5,5.5 C9.5,8 11,9.5 12,10 C11.5,7 12,4.5 12,2 Z"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="MONSTERS" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <Grid ColumnDefinitions="360,12,*" Margin="0,12,0,0">
+        <!-- Left Form Card -->
+        <Border Grid.Column="0" Classes="mapping-card" VerticalAlignment="Top">
+          <StackPanel>
+            <Border Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M12,2 C14,6 19,8 19,14 A7,7 0 0,1 5,14 C5,10 8,7.5 9.5,5.5 C9.5,8 11,9.5 12,10 C11.5,7 12,4.5 12,2 Z"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="New custom monster" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Register additional jungle or epic monster names for voice-over parsing."
+                             FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Margin="16,14,16,16" Spacing="10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Monster name" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="NewMonsterBox" Watermark="e.g. Atakhan" />
+              </StackPanel>
+
+              <Button Classes="accent" Content="Add Monster" HorizontalAlignment="Left" Margin="0,4,0,0" Click="AddMonster_Click" />
+            </StackPanel>
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="2" Classes="panel" Padding="12">
-          <Border Classes="well" Padding="4">
-            <ListBox ItemsSource="{Binding MonsterList}">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <Border Padding="10,7">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
-                        <Border Background="#13233A" CornerRadius="4" Padding="6,1">
-                          <TextBlock Text="{Binding Section}" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" />
-                        </Border>
-                        <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding !CanDelete}">
-                          <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
-                        </Border>
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding CanDelete}" Click="DeleteMonster_Click" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </Border>
+        <!-- Right Repository Card -->
+        <Border Grid.Column="2" Classes="mapping-card">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M12,3 L19,7 V13 C19,17.5 15.8,20.2 12,21.5 C8.2,20.2 5,17.5 5,13 V7 Z"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="Monster catalog" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Built-in epic and large monsters combined with your custom entries."
+                             FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Margin="12" Classes="well" Padding="4">
+              <ListBox ItemsSource="{Binding MonsterList}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="10,7">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                          <Border Background="#13233A" CornerRadius="4" Padding="6,1">
+                            <TextBlock Text="{Binding Section}" FontSize="9.5" FontWeight="Bold" Foreground="#38BDF8" />
+                          </Border>
+                          <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding !CanDelete}">
+                            <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                          </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding CanDelete}" Click="DeleteMonster_Click" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Grid>
         </Border>
       </Grid>
     </TabItem>
 
     <!-- TAB 5: STRUCTURES -->
-    <TabItem Header="Structures">
-      <Grid ColumnDefinitions="340,10,*" Margin="0,10,0,0">
-        <Border Grid.Column="0" Classes="panel" Padding="14">
-          <StackPanel Spacing="10">
-            <TextBlock Text="ADD STRUCTURE MAPPING" Classes="section-title" />
-            <TextBox x:Name="NewStructureKeywordBox" Watermark="Folder keyword (e.g. NexusTurret)" />
-            <ComboBox x:Name="NewStructureTargetBox" HorizontalAlignment="Stretch">
-              <ComboBoxItem Content="Turret" />
-              <ComboBoxItem Content="Inhibitor" />
-              <ComboBoxItem Content="Nexus" />
-            </ComboBox>
-            <Button Classes="accent" Content="Add Structure" HorizontalAlignment="Left" Click="AddStructure_Click" />
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M5,21 H19 M7,21 V9 H17 V21 M6,9 V5 H9 V7 H11 V5 H13 V7 H15 V5 H18 V9 M10,21 V15 H14 V21"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="STRUCTURES" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <Grid ColumnDefinitions="360,12,*" Margin="0,12,0,0">
+        <!-- Left Form Card -->
+        <Border Grid.Column="0" Classes="mapping-card" VerticalAlignment="Top">
+          <StackPanel>
+            <Border Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M5,21 H19 M7,21 V9 H17 V21 M6,9 V5 H9 V7 H11 V5 H13 V7 H15 V5 H18 V9 M10,21 V15 H14 V21"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="New structure mapping" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Associate folder keywords with Turret, Inhibitor, or Nexus targets."
+                             FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Margin="16,14,16,16" Spacing="10">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Folder keyword" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBox x:Name="NewStructureKeywordBox" Watermark="e.g. NexusTurret" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="Target structure" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <ComboBox x:Name="NewStructureTargetBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="Turret" />
+                  <ComboBoxItem Content="Inhibitor" />
+                  <ComboBoxItem Content="Nexus" />
+                </ComboBox>
+              </StackPanel>
+
+              <Button Classes="accent" Content="Add Structure" HorizontalAlignment="Left" Margin="0,4,0,0" Click="AddStructure_Click" />
+            </StackPanel>
           </StackPanel>
         </Border>
 
-        <Border Grid.Column="2" Classes="panel" Padding="12">
-          <Border Classes="well" Padding="4">
-            <ListBox ItemsSource="{Binding StructureList}">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <Border Padding="10,7">
-                    <Grid ColumnDefinitions="*,Auto">
-                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Keyword}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
-                        <TextBlock Text="{Binding TargetName, StringFormat='→ {0}'}" FontSize="11.5" Foreground="#38BDF8" />
-                        <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding !CanDelete}">
-                          <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
-                        </Border>
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding CanDelete}" Click="DeleteStructure_Click" />
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </Border>
+        <!-- Right Repository Card -->
+        <Border Grid.Column="2" Classes="mapping-card">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="mapping-hero">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0" Classes="hero-icon">
+                  <Viewbox Width="18" Height="18">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M4,20 H20 M6,20 V10 L12,4 L18,10 V20 M10,20 V14 H14 V20"
+                            Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="Structure mappings" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                  <TextBlock Text="Built-in and custom structure keyword resolutions."
+                             FontSize="11.5" Foreground="#64748B" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Margin="12" Classes="well" Padding="4">
+              <ListBox ItemsSource="{Binding StructureList}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="10,7">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Keyword}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                          <TextBlock Text="{Binding TargetName, StringFormat='→ {0}'}" FontSize="11.5" Foreground="#38BDF8" />
+                          <Border Background="#1E293B" CornerRadius="4" Padding="6,1" IsVisible="{Binding !CanDelete}">
+                            <TextBlock Text="BUILT-IN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                          </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="danger" Content="✕" Padding="7,3" FontSize="11" IsVisible="{Binding CanDelete}" Click="DeleteStructure_Click" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Grid>
         </Border>
       </Grid>
     </TabItem>

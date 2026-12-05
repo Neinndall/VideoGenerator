@@ -176,7 +176,8 @@ namespace VideoGenerator.Views
             }
             finally { _isPopulatingRule = false; }
 
-            RuleFormTitle.Text = "EDIT BEHAVIOR RULE";
+            RuleFormTitle.Text = "Edit behavior rule";
+            RuleFormSubtitle.Text = "Update an existing keyword rule and its HUD icon mapping.";
             SaveRuleButton.Content = "Save Changes";
             CancelEditButton.IsVisible = true;
             TranslationComposer.IsVisible = false;
@@ -265,7 +266,8 @@ namespace VideoGenerator.Views
             }
             finally { _isPopulatingRule = false; }
 
-            RuleFormTitle.Text = "NEW BEHAVIOR RULE";
+            RuleFormTitle.Text = "New behavior rule";
+            RuleFormSubtitle.Text = "Map voice-over folder keywords to HUD titles, categories, and icons.";
             SaveRuleButton.Content = "Register Rule";
             CancelEditButton.IsVisible = false;
             TranslationComposer.IsVisible = false;

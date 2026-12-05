@@ -10,6 +10,8 @@ New Features
   - Media / Self-Contained NAudio + FFmpeg Preview Engine: Replaced WPF `MediaPlayer`/`MediaElement` with native `AudioPlaybackService` (NAudio + NVorbis + FFmpeg fallback) for Dialogue Editor and `VideoPreviewPlayer` (FFmpeg frame streaming to Avalonia `WriteableBitmap` + synchronized NAudio output) for Render Video's Program Monitor with zero HWND airspace issues.
 
 Improvements
+  - Event Mapping / Hero-Card Redesign: Upgraded all five Event Mapping tabs (`Event Rules`, `Groups`, `Champions`, `Monsters`, `Structures`) with vector tab icons, hero-card headers, cyan icon tiles, descriptive subtitles, and labeled form fields matching Settings.
+  - UI / Minimalist Global Status Bar: Removed the green status dot and redundant `SYSTEM · STABLE -` prefix, displaying a clean `Ready` idle state with semantic text color feedback (`#94A3B8` idle, `#38BDF8` busy, `#F59E0B` canceled).
   - Settings / Hero-Card Redesign: Upgraded General & Media, Processing, and Transcription tabs with full-width responsive layouts, hero icon tiles, descriptive subtitles, modern ToggleSwitches, and real-time WAD archive counter cards.
   - Navigation / Global Keyboard Shortcuts: Preserved `Ctrl+B` (toggle sidebar), `Ctrl+1..6` (switch workspace), `Ctrl+F` (focus Dashboard search), and `Esc` (cancel active task).
   - Skinlines / Data-Driven PBE Collections: Resolve newly named subcollections from official Riot skins.json skin names plus an existing skinlines.json family, using one reusable matching rule for all families instead of hardcoded theme names, skin IDs or champion lists. Only WAD assets belonging to the matched collection are eligible for its icon.
