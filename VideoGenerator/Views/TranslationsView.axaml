@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VideoGenerator.Views.TranslationsView">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- TOP BAR -->
+    <Border Grid.Row="0" Classes="panel" Padding="12,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,140,Auto">
+        <TextBox Grid.Column="0"
+                 Text="{Binding SearchQuery, Mode=TwoWay}"
+                 Watermark="Search dictionary keys or translated values..."
+                 Margin="0,0,10,0" />
+        <ComboBox Grid.Column="1"
+                  ItemsSource="{Binding AvailableLanguages}"
+                  SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                  Margin="0,0,10,0" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <Button Classes="subtle" Content="+ Add Entry" Click="AddNew_Click" />
+          <Button Classes="accent" Content="Save Dictionary" Click="Save_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ENTRIES LIST -->
+    <Border Grid.Row="1" Classes="panel" Padding="10">
+      <Border Classes="well" Padding="4">
+        <DataGrid ItemsSource="{Binding FilteredEntries}"
+                  AutoGenerateColumns="False"
+                  CanUserReorderColumns="False"
+                  CanUserSortColumns="True">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="LANG" Binding="{Binding Language}" Width="80" />
+            <DataGridTextColumn Header="TRANSLATION KEY" Binding="{Binding Key}" Width="260" />
+            <DataGridTextColumn Header="DISPLAY TEXT" Binding="{Binding Value}" Width="*" />
+            <DataGridTemplateColumn Header="" Width="56">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <Button Classes="danger"
+                          Content="✕"
+                          Padding="6,2"
+                          FontSize="10.5"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Click="Delete_Click" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </Border>
+
+    <!-- STATUS FOOTER -->
+    <TextBlock Grid.Row="2"
+               Text="{Binding StatusMessage}"
+               FontSize="11.5"
+               Foreground="#94A3B8"
+               Margin="4,8,0,0" />
+  </Grid>
+</UserControl>

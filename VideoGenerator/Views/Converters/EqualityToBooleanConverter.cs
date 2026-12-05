@@ -1,6 +1,6 @@
+using Avalonia.Data.Converters;
 using System;
 using System.Globalization;
-using System.Windows.Data;
 
 namespace VideoGenerator.Views.Converters
 {
@@ -14,11 +14,9 @@ namespace VideoGenerator.Views.Converters
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is bool b && b)
-            {
-                return parameter;
-            }
-            return System.Windows.Data.Binding.DoNothing;
+            if (value is bool b && b && parameter != null)
+                return parameter.ToString();
+            return Avalonia.Data.BindingOperations.DoNothing;
         }
     }
 }

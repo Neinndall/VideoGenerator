@@ -4,7 +4,7 @@ using System.Collections.Specialized;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Windows.Media;
+using Avalonia.Media;
 
 namespace VideoGenerator.Views.Models
 {
@@ -94,7 +94,7 @@ namespace VideoGenerator.Views.Models
         private PreviewEventModel _selectedEvent;
 
         [ObservableProperty]
-        private ImageSource _previewImageSource;
+        private IImage _previewImageSource;
 
         [ObservableProperty]
         private string _selectedFilter = "ALL"; // ALL, ERRORS, PENDING, NEEDS_MAPPING

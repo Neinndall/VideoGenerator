@@ -1,0 +1,203 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VideoGenerator.Views.Dialogs.RenderExportWindow"
+        Title="Render As — Export Video"
+        Icon="avares://VideoGenerator/Resources/img/logo.ico"
+        Width="980"
+        Height="680"
+        MinWidth="840"
+        MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        Background="#090C11">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+    <!-- HEADER -->
+    <Border Grid.Row="0" Classes="panel" Padding="14,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="RENDER AS — EXPORT MONTAGE" FontSize="14" FontWeight="Bold" Foreground="#F8FAFC" />
+          <TextBlock x:Name="ProjectSummaryText" Text="Untitled montage · 0 clips · 00:00" FontSize="11.5" Foreground="#94A3B8" />
+        </StackPanel>
+        <TextBlock x:Name="EstimatedSizeText"
+                   Grid.Column="1"
+                   Text="Estimated size: ~0 MB"
+                   FontSize="12"
+                   FontWeight="SemiBold"
+                   Foreground="#38BDF8"
+                   VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- MAIN SPLIT: PRESETS LIST | CUSTOMIZER -->
+    <Grid Grid.Row="1" ColumnDefinitions="320,10,*">
+      <!-- LEFT: TEMPLATES -->
+      <Border Grid.Column="0" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <TextBox x:Name="SearchBox"
+                   Grid.Row="0"
+                   Watermark="Search render presets..."
+                   TextChanged="SearchBox_TextChanged"
+                   Margin="0,0,0,8" />
+
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5" Margin="0,0,0,8">
+            <Button x:Name="FilterAllBtn" Classes="pill active" Content="ALL" Click="FilterTab_Click" Tag="ALL" />
+            <Button x:Name="FilterBuiltInBtn" Classes="pill" Content="BUILT-IN" Click="FilterTab_Click" Tag="BUILTIN" />
+            <Button x:Name="FilterCustomBtn" Classes="pill" Content="CUSTOM" Click="FilterTab_Click" Tag="CUSTOM" />
+          </StackPanel>
+
+          <Border Grid.Row="2" Classes="well" Padding="4">
+            <ListBox x:Name="PresetsListBox" SelectionChanged="PresetsListBox_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="8,7">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Description}" FontSize="10.5" Foreground="#64748B" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Border Grid.Column="1"
+                              CornerRadius="4"
+                              Padding="6,2"
+                              VerticalAlignment="Center"
+                              Background="#0E1B33"
+                              BorderBrush="#1E3A5F"
+                              BorderThickness="1">
+                        <TextBlock Text="{Binding Width, StringFormat='{}{0}w'}" FontSize="10" Foreground="#38BDF8" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+            <Button Classes="subtle" Content="+ New Preset" Click="NewCustomPreset_Click" />
+            <Button x:Name="DeletePresetButton" Classes="danger" Content="Delete" Click="DeletePreset_Click" IsEnabled="False" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- RIGHT: PRESET CUSTOMIZER + OUTPUT -->
+      <Border Grid.Column="2" Classes="panel" Padding="14">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="TEMPLATE CONFIGURATION" Classes="section-title" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" x:Name="TemplateBadgeText" Text="BUILT-IN TEMPLATE" FontSize="10.5" FontWeight="Bold" Foreground="#64748B" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Preset Name" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="PresetNameBox" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Description" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="PresetDescBox" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="2*,*,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Resolution Preset" FontSize="11" Foreground="#94A3B8" />
+                <ComboBox x:Name="StandardResComboBox" HorizontalAlignment="Stretch" SelectionChanged="StandardResComboBox_SelectionChanged" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Width" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="WidthBox" TextChanged="CustomText_Changed" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Text="Height" FontSize="11" Foreground="#94A3B8" />
+                <TextBox x:Name="HeightBox" TextChanged="CustomText_Changed" />
+              </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Frame Rate" FontSize="11" Foreground="#94A3B8" />
+                <ComboBox x:Name="FpsComboBox" HorizontalAlignment="Stretch" SelectionChanged="CustomCombo_SelectionChanged">
+                  <ComboBoxItem Content="24 FPS (Cinema)" />
+                  <ComboBoxItem Content="25 FPS (PAL)" />
+                  <ComboBoxItem Content="30 FPS (Standard)" />
+                  <ComboBoxItem Content="60 FPS (Smooth Gaming)" />
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Video Encoder" FontSize="11" Foreground="#94A3B8" />
+                <ComboBox x:Name="EncoderComboBox" HorizontalAlignment="Stretch" SelectionChanged="CustomCombo_SelectionChanged">
+                  <ComboBoxItem Content="H.264 Software (libx264)" Tag="libx264" />
+                  <ComboBoxItem Content="NVIDIA NVENC GPU (h264_nvenc)" Tag="h264_nvenc" />
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="Quality (CRF / CQ)" FontSize="11" Foreground="#94A3B8" />
+                <TextBlock Grid.Column="1" x:Name="CrfValueText" Text="CRF 20 · High Quality" FontSize="11.5" FontWeight="SemiBold" Foreground="#38BDF8" />
+              </Grid>
+              <Slider x:Name="CrfSlider" Minimum="14" Maximum="30" Value="20" ValueChanged="CrfSlider_ValueChanged" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Audio Bitrate" FontSize="11" Foreground="#94A3B8" />
+                <ComboBox x:Name="AudioBitrateComboBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="128 kbps" Tag="128k" />
+                  <ComboBoxItem Content="192 kbps (Recommended)" Tag="192k" />
+                  <ComboBoxItem Content="256 kbps" Tag="256k" />
+                  <ComboBoxItem Content="320 kbps (Studio)" Tag="320k" />
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Audio Sample Rate" FontSize="11" Foreground="#94A3B8" />
+                <ComboBox x:Name="AudioSampleRateComboBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="48000 Hz (Video Standard)" Tag="48000" />
+                  <ComboBoxItem Content="44100 Hz (CD Quality)" Tag="44100" />
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="SaveTemplateButton" Classes="subtle" Content="Save Template Changes" Click="SaveTemplate_Click" />
+              <Button Classes="ghost" Content="Save As New Copy" Click="SaveAsNewTemplate_Click" />
+            </StackPanel>
+
+            <Border Height="1" Background="#1C2433" Margin="0,4" />
+
+            <!-- DESTINATION -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="OUTPUT DESTINATION (.MP4)" Classes="section-title" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="DestinationPathBox" Grid.Column="0" />
+                <Button Grid.Column="1" Classes="subtle" Content="Browse..." Click="BrowseDestination_Click" />
+              </Grid>
+            </StackPanel>
+
+            <!-- RENDER PROGRESS -->
+            <StackPanel Spacing="6">
+              <ProgressBar x:Name="RenderProgressBar" Minimum="0" Maximum="100" IsVisible="False" />
+              <TextBlock x:Name="RenderStatusText" Text="Ready to render." FontSize="11.5" Foreground="#94A3B8" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <!-- FOOTER -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+      <Button x:Name="OpenFolderButton"
+              Grid.Column="0"
+              Classes="subtle"
+              Content="Open Output Folder"
+              HorizontalAlignment="Left"
+              IsVisible="False"
+              Click="OpenFolder_Click" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button x:Name="CancelButton" Classes="subtle" Content="Close" MinWidth="90" Click="Cancel_Click" />
+        <Button x:Name="StartRenderButton" Classes="accent" Content="▶ Start Render" MinWidth="130" Click="StartRender_Click" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

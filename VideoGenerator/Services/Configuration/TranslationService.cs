@@ -57,23 +57,6 @@ namespace VideoGenerator.Services
                 Dictionary<string, Dictionary<string, string>> embeddedData = new();
                 try
                 {
-                    var uri = new Uri("pack://application:,,,/Resources/translations.json");
-                    var resourceStream = System.Windows.Application.GetResourceStream(uri);
-
-                    if (resourceStream != null)
-                    {
-                        using var reader = new StreamReader(resourceStream.Stream);
-                        string json = reader.ReadToEnd();
-                        var data = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(json);
-                        if (data != null)
-                        {
-                            embeddedData = data;
-                        }
-                    }
-                }
-                catch
-                {
-                    // Fallback for non-WPF hosts (e.g. console analyzers): load embedded resource directly from assembly
                     var assembly = System.Reflection.Assembly.GetExecutingAssembly();
                     var resourceName = assembly.GetManifestResourceNames()
                         .FirstOrDefault(n => n.EndsWith("translations.json", StringComparison.OrdinalIgnoreCase));
@@ -91,6 +74,10 @@ namespace VideoGenerator.Services
                             }
                         }
                     }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError("Failed to read embedded translations.json", ex);
                 }
 
                 // 2. Try to load from external file

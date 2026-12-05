@@ -1,0 +1,202 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VideoGenerator.Views.BackgroundDesignView">
+  <Grid x:Name="RootGrid" ColumnDefinitions="360,10,*">
+    <!-- LEFT INSPECTOR -->
+    <Border x:Name="InspectorPanel" Grid.Column="0" Classes="panel" Padding="12">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+          <TextBlock Grid.Column="0" Text="HUD DESIGN INSPECTOR" Classes="section-title" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="ghost" Content="Reset Defaults" FontSize="11" Padding="6,2" Click="ResetDefaults_Click" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+          <StackPanel Spacing="14">
+            <!-- BACKGROUND ARTWORK -->
+            <Border Classes="well" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock Text="BACKGROUND SPLASH" Classes="section-title" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox x:Name="SplashSearchBox"
+                           Grid.Column="0"
+                           Watermark="Champion or skin (e.g. Aatrox, Ahri_1)"
+                           KeyDown="SplashSearchBox_KeyDown"
+                           TextChanged="SplashSearchBox_TextChanged" />
+                  <Button x:Name="SplashSearchButton"
+                          Grid.Column="1"
+                          Classes="accent"
+                          Content="Find"
+                          Click="SearchSplash_Click" />
+                </Grid>
+
+                <TextBlock x:Name="SplashSearchStatusText"
+                           FontSize="11"
+                           Foreground="#94A3B8"
+                           TextWrapping="Wrap"
+                           IsVisible="False" />
+
+                <Border x:Name="SplashResultsPanel"
+                        IsVisible="False"
+                        Background="#0E1420"
+                        BorderBrush="#1C2433"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        MaxHeight="150">
+                  <ListBox x:Name="SplashResultsList" SelectionChanged="SplashResultsList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding DisplayLabel}" Padding="8,5" FontSize="11.5" Foreground="#E2E8F0" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <Button Grid.Column="0" Classes="subtle" Content="Choose Custom Image..." HorizontalAlignment="Stretch" Click="SelectBackground_Click" />
+                  <Button Grid.Column="1" Classes="ghost" Content="Default" Click="RemoveBackground_Click" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- COLOR GRADING -->
+            <Border Classes="well" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock Text="BACKGROUND COLOR GRADING" Classes="section-title" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Brightness" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BrightnessValueText" Text="1.00" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BrightnessSlider" Minimum="0" Maximum="2" TickFrequency="0.05" ValueChanged="GradingSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Contrast" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="ContrastValueText" Text="1.00" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="ContrastSlider" Minimum="0" Maximum="2" TickFrequency="0.05" ValueChanged="GradingSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Saturation" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="SaturationValueText" Text="1.00" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="SaturationSlider" Minimum="0" Maximum="2" TickFrequency="0.05" ValueChanged="GradingSlider_ValueChanged" />
+              </StackPanel>
+            </Border>
+
+            <!-- HUD RIBBON & TYPOGRAPHY -->
+            <Border Classes="well" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock Text="HUD TEXT &amp; TYPOGRAPHY" Classes="section-title" />
+                <TextBox Text="{Binding PreviewText, Mode=TwoWay}" Watermark="Preview event title..." />
+                <ComboBox ItemsSource="{Binding FontNames}"
+                          SelectedItem="{Binding SelectedFontName, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Text Vertical Offset" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="TextOffsetValueText" Text="-8 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="TextOffsetSlider" Minimum="-100" Maximum="100" ValueChanged="HudSlider_ValueChanged" />
+              </StackPanel>
+            </Border>
+
+            <!-- HUD ICON -->
+            <Border Classes="well" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock Text="HUD ICON POSITION &amp; BORDER" Classes="section-title" />
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                  <RadioButton x:Name="AlignLeftRadio" Content="Left" GroupName="IconAlign" IsCheckedChanged="IconAlign_Changed" />
+                  <RadioButton x:Name="AlignRightRadio" Content="Right" GroupName="IconAlign" IsCheckedChanged="IconAlign_Changed" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Icon Vertical Offset" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="IconOffsetValueText" Text="0 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="IconOffsetSlider" Minimum="-250" Maximum="250" ValueChanged="HudSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <ComboBox x:Name="IconBorderColorCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectionChanged="BorderColor_SelectionChanged">
+                    <ComboBoxItem Content="Hextech Gold (#C89B3C)" Tag="#C89B3C" />
+                    <ComboBoxItem Content="Pure White (#FFFFFF)" Tag="#FFFFFF" />
+                  </ComboBox>
+                  <TextBlock x:Name="IconBorderThickText" Grid.Column="1" Text="2 px" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
+                </Grid>
+                <Slider x:Name="IconBorderThicknessSlider" Minimum="0" Maximum="5" ValueChanged="HudSlider_ValueChanged" />
+              </StackPanel>
+            </Border>
+
+            <!-- DIALOGUE SPEECH BUBBLE -->
+            <Border Classes="well" Padding="10">
+              <StackPanel Spacing="8">
+                <TextBlock Text="HEXTECH SPEECH BUBBLE" Classes="section-title" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Dialogue Text Size" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleTextSizeText" Text="22 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleTextSizeSlider" Minimum="14" Maximum="44" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Bubble Height" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleHeightText" Text="120 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleHeightSlider" Minimum="60" Maximum="280" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Bubble Width" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleWidthText" Text="900 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleWidthSlider" Minimum="400" Maximum="1600" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Background Opacity" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleOpacityText" Text="85%" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleOpacitySlider" Minimum="0.1" Maximum="1.0" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Vertical Offset" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleVOffsetText" Text="0 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleVOffsetSlider" Minimum="-400" Maximum="400" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="Horizontal Offset" FontSize="11.5" Foreground="#CBD5E1" />
+                  <TextBlock Grid.Column="1" x:Name="BubbleHOffsetText" Text="0 px" FontSize="11" Foreground="#38BDF8" />
+                </Grid>
+                <Slider x:Name="BubbleHOffsetSlider" Minimum="-400" Maximum="400" ValueChanged="BubbleSlider_ValueChanged" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <ComboBox x:Name="BubbleBorderColorCombo" Grid.Column="0" HorizontalAlignment="Stretch" SelectionChanged="BorderColor_SelectionChanged">
+                    <ComboBoxItem Content="Hextech Gold (#C89B3C)" Tag="#C89B3C" />
+                    <ComboBoxItem Content="Pure White (#FFFFFF)" Tag="#FFFFFF" />
+                  </ComboBox>
+                  <TextBlock x:Name="BubbleBorderThickText" Grid.Column="1" Text="2 px" FontSize="11" Foreground="#38BDF8" VerticalAlignment="Center" />
+                </Grid>
+                <Slider x:Name="BubbleBorderThicknessSlider" Minimum="0" Maximum="5" ValueChanged="BubbleSlider_ValueChanged" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- RIGHT LIVE CANVAS -->
+    <Border Grid.Column="2" Classes="panel" Padding="12">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,8">
+          <TextBlock Grid.Column="0" Text="1920 × 1080 LIVE HUD CANVAS" Classes="section-title" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Click canvas to toggle fullscreen focus" FontSize="11" Foreground="#475569" VerticalAlignment="Center" />
+        </Grid>
+
+        <Border x:Name="RenderCanvas"
+                Grid.Row="1"
+                Classes="well"
+                Background="#05080D"
+                ClipToBounds="True"
+                Cursor="Hand"
+                PointerPressed="RenderCanvas_PointerPressed">
+          <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

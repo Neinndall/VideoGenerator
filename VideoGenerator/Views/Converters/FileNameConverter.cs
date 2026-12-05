@@ -1,8 +1,7 @@
+using Avalonia.Data.Converters;
 using System;
 using System.Globalization;
 using System.IO;
-using System.Windows;
-using System.Windows.Data;
 
 namespace VideoGenerator.Views.Converters
 {
@@ -10,16 +9,12 @@ namespace VideoGenerator.Views.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is string path && !string.IsNullOrEmpty(path))
-            {
+            if (value is string path && !string.IsNullOrWhiteSpace(path))
                 return Path.GetFileName(path);
-            }
-            return "Default Background";
+            return string.Empty;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+            => throw new NotSupportedException();
     }
 }

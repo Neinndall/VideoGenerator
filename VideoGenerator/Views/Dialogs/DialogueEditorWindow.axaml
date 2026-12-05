@@ -1,0 +1,167 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VideoGenerator.Views.Dialogs.DialogueEditorWindow"
+        Title="Dialogue Review &amp; Segment Editor"
+        Icon="avares://VideoGenerator/Resources/img/logo.ico"
+        Width="1120"
+        Height="740"
+        MinWidth="860"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#090C11">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14">
+    <!-- HEADER -->
+    <Border Grid.Row="0" Classes="panel" Padding="14,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="DIALOGUE SEGMENT REVIEWER" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center" />
+          <Border x:Name="ValidationBadgeBorder"
+                  Background="#13233A"
+                  BorderBrush="#1E3A5F"
+                  BorderThickness="1"
+                  CornerRadius="5"
+                  Padding="8,3">
+            <TextBlock x:Name="ValidationBadgeText"
+                       Text="{Binding ValidationProgressText}"
+                       FontSize="11"
+                       FontWeight="Bold"
+                       Foreground="#38BDF8" />
+          </Border>
+          <TextBlock Text="{Binding BatchReviewStatusText}" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Quick Navigation -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="subtle" Content="◀ Prev" Click="PrevEvent_Click" IsEnabled="{Binding HasPreviousEvent}" />
+          <Button Classes="subtle" Content="Next ▶" Click="NextEvent_Click" IsEnabled="{Binding HasNextEvent}" />
+          <Button Classes="violet" Content="⚡ Next Pending" Click="NextPending_Click" IsEnabled="{Binding HasPendingEvent}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- MAIN CONTENT SPLIT -->
+    <Grid Grid.Row="1" ColumnDefinitions="310,10,*">
+      <!-- LEFT: EVENT QUEUE -->
+      <Border Grid.Column="0" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,*">
+          <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+            <Button x:Name="AllFilterBtn" Classes="pill active" Content="{Binding AllFilterLabel}" Click="AllFilter_Click" />
+            <Button x:Name="PendingFilterBtn" Classes="pill" Content="{Binding PendingFilterLabel}" Click="PendingFilter_Click" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="well" Padding="4">
+            <ListBox x:Name="EventsListBox"
+                     ItemsSource="{Binding FilteredEvents}"
+                     SelectionChanged="EventsListBox_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="8,7">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding FolderName}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding AudioFiles.Count, StringFormat='{}{0} audio take(s)'}" FontSize="10.5" Foreground="#64748B" />
+                      </StackPanel>
+                      <Border Grid.Column="1"
+                              VerticalAlignment="Center"
+                              CornerRadius="4"
+                              Padding="6,2"
+                              Background="#0B2E22"
+                              BorderBrush="#10B981"
+                              BorderThickness="1"
+                              IsVisible="{Binding IsDialogueValidated}">
+                        <TextBlock Text="✓" FontSize="10.5" FontWeight="Bold" Foreground="#34D399" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- RIGHT: AUDIO SEGMENTS EDITOR -->
+      <Border Grid.Column="2" Classes="panel" Padding="12">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <!-- Selected Event Bar -->
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedEvent.FolderName, FallbackValue='No event selected'}"
+                         FontSize="14"
+                         FontWeight="Bold"
+                         Foreground="#F8FAFC" />
+              <TextBlock Text="{Binding SelectedEvent.ParsedData.DisplayText}"
+                         FontSize="11.5"
+                         Foreground="#94A3B8" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="violet" Content="✦ Re-Transcribe" Click="TranscribeCurrentEvent_Click" />
+              <Button x:Name="ValidateEventButton" Classes="success" Content="Validate Event" Click="ValidateCurrentEvent_Click" />
+              <Button Classes="accent" Content="Apply &amp; Regenerate" Click="ApplyEventChanges_Click" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Segments List -->
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="PartsItemsControl" ItemsSource="{Binding CurrentParts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="well" Padding="12,10" Margin="0,0,0,8">
+                    <Grid RowDefinitions="Auto,Auto">
+                      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                        <Button Grid.Column="0"
+                                Classes="accent"
+                                Content="▶ Play"
+                                Padding="10,4"
+                                FontSize="11.5"
+                                Click="PlayPartAudio_Click"
+                                Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding PartName}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#E2E8F0"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <CheckBox Grid.Column="2"
+                                  Content="Validate"
+                                  IsChecked="{Binding IsValidated, Mode=TwoWay}"
+                                  Click="PartValidatedCheckBox_Click"
+                                  VerticalAlignment="Center" />
+                      </Grid>
+
+                      <TextBox Grid.Row="1"
+                               Text="{Binding Dialogue, Mode=TwoWay}"
+                               AcceptsReturn="True"
+                               TextWrapping="Wrap"
+                               MinHeight="68"
+                               MaxHeight="280"
+                               VerticalContentAlignment="Top"
+                               Watermark="Dialogue transcript for this audio take..." />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- FOOTER -->
+    <Border Grid.Row="2" Margin="0,10,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="Changes are auto-saved when switching events. Click DONE to finish batch review."
+                   FontSize="11.5"
+                   Foreground="#64748B"
+                   VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="subtle" Content="Cancel" MinWidth="90" Click="Cancel_Click" />
+          <Button Classes="accent" Content="Done" MinWidth="110" Click="Done_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

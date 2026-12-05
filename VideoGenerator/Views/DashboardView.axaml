@@ -1,0 +1,395 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:VideoGenerator.Views.Converters"
+             x:Class="VideoGenerator.Views.DashboardView">
+  <UserControl.Resources>
+    <conv:StatusToBrushConverter x:Key="StatusToBrushConverter" />
+  </UserControl.Resources>
+
+  <Grid x:Name="RootGrid" RowDefinitions="Auto,*,Auto">
+    <!-- ROW 0: COMPACT SOURCE & ACTION TOOLBAR -->
+    <Border x:Name="TopToolbarBorder" Grid.Row="0" Classes="panel" Padding="12,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto">
+        <!-- Media Source Directory Picker -->
+        <Grid Grid.Column="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,12,0">
+          <TextBlock Grid.Column="0"
+                     Text="MEDIA SOURCE"
+                     Classes="section-title"
+                     VerticalAlignment="Center"
+                     Margin="0,0,10,0" />
+          <TextBox Grid.Column="1"
+                   x:Name="AudioPathTextBox"
+                   Text="{Binding DashboardModel.AudioPath, Mode=TwoWay}"
+                   Watermark="Select folder containing League voice-over event folders..."
+                   IsReadOnly="False" />
+          <Button Grid.Column="2"
+                  Classes="subtle"
+                  Content="Browse..."
+                  Click="SelectFolder_Click"
+                  Margin="6,0,0,0"
+                  IsEnabled="{Binding !DashboardModel.IsProcessing}" />
+        </Grid>
+
+        <!-- Primary Discovery & Utility Actions -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="accent"
+                  Content="▶ Analyze"
+                  Click="ProcessFolders_Click"
+                  IsEnabled="{Binding !DashboardModel.IsProcessing}"
+                  ToolTip.Tip="Scan audio folders and resolve Riot WAD icons" />
+          <Button Classes="subtle"
+                  Content="Retry Icons"
+                  Click="RetryMissingIcons_Click"
+                  IsEnabled="{Binding DashboardModel.IsAnalyzed}"
+                  ToolTip.Tip="Retry resolving Missing Icon events from local WADs" />
+          <Button Classes="subtle"
+                  Content="Export Manifest"
+                  Click="ExportManifest_Click"
+                  IsEnabled="{Binding DashboardModel.IsAnalyzed}"
+                  ToolTip.Tip="Export detected event manifest JSON" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ROW 1: MAIN DUAL-PANE WORKBENCH (PIPELINE LIST | PREVIEW + QUICK EDIT) -->
+    <Grid x:Name="MainSplitGrid" Grid.Row="1" ColumnDefinitions="390,6,*">
+      <!-- LEFT PANE: DETECTED PIPELINE -->
+      <Border x:Name="PipelinePanel" Grid.Column="0" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+          <!-- Header -->
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,8">
+            <TextBlock Grid.Column="0" Text="DETECTED PIPELINE" Classes="section-title" VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Classes="ghost"
+                    Content="{Binding DashboardModel.SelectionActionLabel}"
+                    Click="SelectAllVisible_Click"
+                    IsEnabled="{Binding DashboardModel.HasVisibleEvents}"
+                    FontSize="10.5"
+                    Padding="6,2" />
+          </Grid>
+
+          <!-- Search + Character Filter -->
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,120" Margin="0,0,0,8">
+            <TextBox x:Name="SearchTextBox"
+                     Grid.Column="0"
+                     Text="{Binding DashboardModel.SearchQuery, Mode=TwoWay}"
+                     Watermark="Filter events..." />
+            <Button x:Name="ClearSearchButton"
+                    Grid.Column="1"
+                    Classes="ghost"
+                    Content="✕"
+                    Click="ClearSearch_Click"
+                    IsVisible="{Binding DashboardModel.SearchQuery.Length}"
+                    Margin="3,0,0,0"
+                    Padding="7,4"
+                    ToolTip.Tip="Clear search" />
+            <ComboBox Grid.Column="2"
+                      ItemsSource="{Binding DashboardModel.CharactersList}"
+                      SelectedItem="{Binding DashboardModel.SelectedCharacter, Mode=TwoWay}"
+                      Margin="6,0,0,0"
+                      ToolTip.Tip="Filter by champion" />
+          </Grid>
+
+          <!-- Status Filter Pills -->
+          <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button x:Name="FilterAllBtn" Classes="pill active" Content="ALL" Tag="ALL" Click="FilterButton_Click" Margin="0,0,4,4" />
+            <Button x:Name="FilterReadyBtn" Classes="pill" Content="READY" Tag="READY" Click="FilterButton_Click" Margin="0,0,4,4" />
+            <Button x:Name="FilterErrorsBtn" Classes="pill" Content="ERRORS" Tag="ERRORS" Click="FilterButton_Click" Margin="0,0,4,4" />
+            <Button x:Name="FilterMappingBtn" Classes="pill" Content="MAPPING" Tag="NEEDS_MAPPING" Click="FilterButton_Click" Margin="0,0,4,4" />
+          </WrapPanel>
+
+          <!-- Virtualized Events List -->
+          <Border Grid.Row="3" Classes="well" Padding="4">
+            <ListBox x:Name="EventsListBox"
+                     ItemsSource="{Binding DashboardModel.FilteredProcessedEvents}"
+                     SelectedItem="{Binding DashboardModel.SelectedEvent, Mode=TwoWay}"
+                     SelectionChanged="EventsListBox_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="8,7" Background="Transparent">
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                      <CheckBox Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                VerticalAlignment="Center"
+                                Margin="0,0,8,0" />
+
+                      <!-- Event Folder / Display Text -->
+                      <StackPanel Grid.Row="0" Grid.Column="1" Spacing="1">
+                        <TextBlock Text="{Binding FolderName}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F1F5F9"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding ParsedData.DisplayText}"
+                                   FontSize="11"
+                                   Foreground="#94A3B8"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+
+                      <!-- Status + Audio Count -->
+                      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding Status}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" />
+                        <TextBlock Text="{Binding AudioFiles.Count, StringFormat='{}{0} audio'}"
+                                   FontSize="10.5"
+                                   Foreground="#64748B" />
+                      </StackPanel>
+
+                      <!-- Inline Row Actions -->
+                      <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="2"
+                                  Orientation="Horizontal"
+                                  Spacing="2"
+                                  VerticalAlignment="Center"
+                                  Margin="6,0,0,0">
+                        <Button Classes="ghost"
+                                Content="+Rule"
+                                FontSize="10"
+                                Padding="5,2"
+                                IsVisible="{Binding NeedsMapping}"
+                                Click="CreateRule_Click"
+                                ToolTip.Tip="Create mapping rule for this event" />
+                        <Button Classes="ghost"
+                                Content="✕"
+                                FontSize="10.5"
+                                Padding="5,2"
+                                Click="DeleteEvent_Click"
+                                ToolTip.Tip="Remove event from queue" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+
+          <!-- Selection Summary -->
+          <TextBlock Grid.Row="4"
+                     Text="{Binding DashboardModel.SelectionSummary}"
+                     FontSize="11"
+                     Foreground="#64748B"
+                     Margin="4,6,0,0" />
+        </Grid>
+      </Border>
+
+      <!-- VERTICAL SPLITTER -->
+      <GridSplitter Grid.Column="1"
+                    ResizeDirection="Columns"
+                    Width="4"
+                    HorizontalAlignment="Center"
+                    Background="Transparent" />
+
+      <!-- RIGHT PANE: LIVE PREVIEW + QUICK EDIT + ENGINE CONSOLE -->
+      <Grid x:Name="RightWorkspaceGrid" Grid.Column="2" RowDefinitions="*,Auto,145">
+        <!-- LIVE PREVIEW CARD -->
+        <Border Grid.Row="0" Classes="panel" Padding="10" Margin="0,0,0,8">
+          <Grid RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,8">
+              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="LIVE HUD PREVIEW" Classes="section-title" VerticalAlignment="Center" />
+                <TextBlock Text="(Click preview to maximize · Right-click icon to restore Riot)"
+                           FontSize="10.5"
+                           Foreground="#475569"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Button x:Name="ManualIconToolbarButton"
+                        Classes="subtle"
+                        Content="Change Icon"
+                        FontSize="11"
+                        Padding="8,3"
+                        Click="PreviewIconAction_Click"
+                        ToolTip.Tip="Import a custom image override for this event" />
+                <Button x:Name="RestoreIconToolbarButton"
+                        Classes="ghost"
+                        Content="Restore Riot"
+                        FontSize="11"
+                        Padding="7,3"
+                        Click="RestoreRiotIcon_Click"
+                        ToolTip.Tip="Restore automatic Riot WAD icon" />
+              </StackPanel>
+            </Grid>
+
+            <!-- Preview Well -->
+            <Border Grid.Row="1"
+                    Classes="well"
+                    ClipToBounds="True"
+                    Background="#06090F"
+                    PointerPressed="PreviewImage_PointerPressed">
+              <Grid>
+                <Image x:Name="PreviewImageControl"
+                       Source="{Binding DashboardModel.PreviewImageSource}"
+                       Stretch="Uniform"
+                       Cursor="Hand">
+                  <Image.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Add / Change Custom Icon..." Click="PreviewIconAction_Click" />
+                      <MenuItem x:Name="RestoreRiotIconMenuItem" Header="Restore Automatic Riot Icon" Click="RestoreRiotIcon_Click" />
+                    </ContextMenu>
+                  </Image.ContextMenu>
+                </Image>
+                <TextBlock Text="Select an analyzed event to inspect its live HUD render"
+                           FontSize="12.5"
+                           Foreground="#475569"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           IsVisible="{Binding DashboardModel.PreviewImageSource, Converter={x:Static ObjectConverters.IsNull}}" />
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- QUICK EDIT 3-ROW PANEL -->
+        <Border x:Name="QuickEditPanel" Grid.Row="1" Classes="panel" Padding="12,10" Margin="0,0,0,8">
+          <Grid RowDefinitions="Auto,Auto,Auto">
+            <!-- Row 1: Display Text + Icon Type + Icon Lookup -->
+            <Grid Grid.Row="0" ColumnDefinitions="2*,120,1.2*,Auto" Margin="0,0,0,8">
+              <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,8,0">
+                <TextBlock Text="HUD DISPLAY TEXT" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                <TextBox x:Name="QuickEditDisplayText"
+                         Text="{Binding DashboardModel.SelectedEvent.ParsedData.DisplayText, Mode=OneWay}"
+                         Watermark="Event HUD title..." />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,8,0">
+                <TextBlock Text="ICON TYPE" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                <ComboBox x:Name="QuickEditIconType" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="champion" />
+                  <ComboBoxItem Content="item" />
+                  <ComboBoxItem Content="monster" />
+                  <ComboBoxItem Content="skinline" />
+                  <ComboBoxItem Content="system" />
+                  <ComboBoxItem Content="generic" />
+                </ComboBox>
+              </StackPanel>
+
+              <StackPanel Grid.Column="2" Spacing="3" Margin="0,0,8,0">
+                <TextBlock Text="ICON LOOKUP" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                <TextBox x:Name="QuickEditIconLookup"
+                         Text="{Binding DashboardModel.SelectedEvent.ParsedData.IconLookupName, Mode=OneWay}"
+                         Watermark="e.g. Ahri, Baron, 3089" />
+              </StackPanel>
+
+              <Button Grid.Column="3"
+                      Classes="accent"
+                      Content="Apply Edit"
+                      VerticalAlignment="Bottom"
+                      Click="ApplyQuickEdit_Click"
+                      IsEnabled="{Binding !DashboardModel.IsProcessing}" />
+            </Grid>
+
+            <!-- Row 2: Dialogue + Auto-Transcribe -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,8,0">
+                <TextBlock Text="VOICE DIALOGUE SUBTITLE (USE || FOR MULTI-AUDIO SEGMENTS)" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                <TextBox x:Name="QuickEditDialogue"
+                         Text="{Binding DashboardModel.SelectedEvent.Dialogue, Mode=OneWay}"
+                         Watermark="Transcribed or custom dialogue subtitle..." />
+              </StackPanel>
+
+              <Button x:Name="AutoTranscribeButton"
+                      Grid.Column="1"
+                      Classes="violet"
+                      Content="✦ Transcribe"
+                      VerticalAlignment="Bottom"
+                      Click="Transcribe_Click"
+                      ToolTip.Tip="Auto-transcribe selected event audio using local Whisper" />
+            </Grid>
+
+            <!-- Row 3: Dual-Phase Production Workflow Strip -->
+            <Border Grid.Row="2" BorderBrush="#1C2433" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="DUAL-PHASE PRODUCTION PIPELINE"
+                           Classes="section-title"
+                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <Button Classes="violet"
+                          Content="1. Prepare Dialogues"
+                          Click="PrepareTranscription_Click"
+                          IsEnabled="{Binding DashboardModel.CanRunWorkflow}"
+                          ToolTip.Tip="Resolve icons, transcribe with Whisper, and generate HUD frames" />
+                  <Button Classes="subtle"
+                          Content="Review Dialogues"
+                          Click="ReviewDialogues_Click"
+                          IsEnabled="{Binding DashboardModel.CanRunWorkflow}"
+                          ToolTip.Tip="Open interactive audio segment &amp; transcript reviewer" />
+                  <Button Classes="success"
+                          Content="2. Render Videos"
+                          Click="Generate_Click"
+                          IsEnabled="{Binding DashboardModel.CanRunWorkflow}"
+                          ToolTip.Tip="Compile final MP4 videos with FFmpeg" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- ENGINE CONSOLE -->
+        <Border x:Name="ConsolePanel" Grid.Row="2" Classes="panel" Padding="10,7">
+          <Grid RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,0,0">
+              <TextBlock Grid.Column="0" Text="ENGINE CONSOLE" Classes="section-title" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <!-- Clear Console Icon Button -->
+                <Button Classes="ghost"
+                        Padding="6,4"
+                        Click="ClearConsole_Click"
+                        ToolTip.Tip="Clear Console">
+                  <Viewbox Width="13" Height="13">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M3,6 H21 M8,6 V4 H16 V6 M6,6 L7,20 H17 L18,6 M10,11 V16 M14,11 V16"
+                            Stroke="#94A3B8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                    </Canvas>
+                  </Viewbox>
+                </Button>
+
+                <!-- Collapse / Expand Console Icon Button -->
+                <Button x:Name="ToggleConsoleButton"
+                        Classes="ghost"
+                        Padding="6,4"
+                        Click="ToggleConsole_Click"
+                        ToolTip.Tip="Hide Console">
+                  <Viewbox Width="13" Height="13">
+                    <Canvas Width="24" Height="24">
+                      <Path x:Name="ConsoleChevronDown"
+                            Data="M6,9 L12,15 L18,9"
+                            Stroke="#94A3B8" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round" />
+                      <Path x:Name="ConsoleChevronUp"
+                            Data="M6,15 L12,9 L18,15"
+                            Stroke="#94A3B8" StrokeThickness="2" StrokeJoin="Round" StrokeLineCap="Round"
+                            IsVisible="False" />
+                    </Canvas>
+                  </Viewbox>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <Border x:Name="ConsoleContentWell" Grid.Row="1" Classes="well" Padding="6,4" Margin="0,6,0,0">
+              <ListBox x:Name="ConsoleListBox"
+                       ItemsSource="{Binding LogService.Entries}"
+                       SelectionMode="Single">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="2,1">
+                      <TextBlock Text="{Binding TimestampText}"
+                                 FontFamily="Consolas, Cascadia Mono, monospace"
+                                 FontSize="11"
+                                 Foreground="{Binding TimestampBrush}" />
+                      <TextBlock Text="{Binding Message}"
+                                 FontFamily="Consolas, Cascadia Mono, monospace"
+                                 FontSize="11.5"
+                                 FontWeight="{Binding MessageFontWeight}"
+                                 Foreground="{Binding MessageBrush}"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

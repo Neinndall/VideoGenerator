@@ -1,7 +1,8 @@
+using Avalonia;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Threading.Tasks;
-using System.Windows;
 
 namespace VideoGenerator.Services
 {
@@ -164,11 +165,10 @@ namespace VideoGenerator.Services
 
         private static void Update(Action action)
         {
-            var dispatcher = Application.Current?.Dispatcher;
-            if (dispatcher == null || dispatcher.CheckAccess())
+            if (Application.Current == null || Dispatcher.UIThread.CheckAccess())
                 action();
             else
-                dispatcher.Invoke(action);
+                Dispatcher.UIThread.Invoke(action);
         }
     }
 }

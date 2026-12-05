@@ -20,7 +20,7 @@ namespace VideoGenerator.Services
         private readonly LogService _logger;
         private readonly string _ffmpegDir;
         private readonly string _cacheDir;
-        private readonly SemaphoreSlim _binaryInitializationGate = new(1, 1);
+        private static readonly SemaphoreSlim _binaryInitializationGate = new(1, 1);
         private bool _binariesReady;
 
         public VideoService(LogService logger, string cacheDirectory = null)

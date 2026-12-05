@@ -1,4 +1,5 @@
-using System.Windows.Media.Imaging;
+using Avalonia;
+using Avalonia.Media.Imaging;
 using VideoGenerator.Models;
 using VideoGenerator.Services;
 using Xunit;
@@ -8,9 +9,44 @@ namespace VideoGenerator.Tests.Integration;
 [Trait("Category", "Integration")]
 public sealed class PreviewImageServiceIntegrationTests
 {
-    [Fact]
-    public async Task CreatesFrozenPreviewFromEmbeddedBackground()
+    private static readonly object AvaloniaInitLock = new();
+    private static bool _avaloniaInitialized;
+
+    private static void EnsureAvaloniaSkia()
     {
+        lock (AvaloniaInitLock)
+        {
+            if (_avaloniaInitialized) return;
+            if (Application.Current == null)
+            {
+                Exception? initError = null;
+                var thread = new Thread(() =>
+                {
+                    try
+                    {
+                        AppBuilder.Configure<Application>()
+                            .UsePlatformDetect()
+                            .SetupWithoutStarting();
+                    }
+                    catch (Exception ex)
+                    {
+                        initError = ex;
+                    }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (initError != null) throw initError;
+            }
+            _avaloniaInitialized = true;
+        }
+    }
+
+    [Fact]
+    public async Task CreatesPreviewBitmapFromEmbeddedBackground()
+    {
+        EnsureAvaloniaSkia();
+
         var service = new PreviewImageService(
             new ImageGenerator(new LogService()),
             new AppSettings());
@@ -22,10 +58,9 @@ public sealed class PreviewImageServiceIntegrationTests
             IconType = "generic"
         }, CancellationToken.None);
 
-        var bitmap = Assert.IsType<BitmapImage>(image);
-        Assert.True(bitmap.IsFrozen);
-        Assert.Equal(1920, bitmap.PixelWidth);
-        Assert.Equal(1080, bitmap.PixelHeight);
+        var bitmap = Assert.IsType<Bitmap>(image);
+        Assert.Equal(1920, bitmap.PixelSize.Width);
+        Assert.Equal(1080, bitmap.PixelSize.Height);
     }
 
     [Fact]

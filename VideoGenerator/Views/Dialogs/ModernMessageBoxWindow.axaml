@@ -1,0 +1,89 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VideoGenerator.Views.Dialogs.ModernMessageBoxWindow"
+        Title="VideoGenerator"
+        Width="480"
+        SizeToContent="Height"
+        MinHeight="180"
+        MaxWidth="560"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        SystemDecorations="BorderOnly"
+        Background="#0E131B"
+        ExtendClientAreaToDecorationsHint="False">
+  <Border Background="#0E131B"
+          BorderBrush="#2A364B"
+          BorderThickness="1"
+          CornerRadius="10"
+          Padding="22,20">
+    <Grid RowDefinitions="Auto,Auto,Auto">
+      <!-- Header -->
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+        <Border x:Name="IconBadge"
+                Grid.Column="0"
+                Width="38"
+                Height="38"
+                CornerRadius="19"
+                Background="#132944"
+                BorderBrush="#0284C7"
+                BorderThickness="1"
+                Margin="0,0,14,0"
+                VerticalAlignment="Center">
+          <TextBlock x:Name="IconGlyph"
+                     Text="i"
+                     FontSize="17"
+                     FontWeight="Bold"
+                     Foreground="#38BDF8"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <TextBlock x:Name="TitleText"
+                     Text="Notification"
+                     FontSize="15"
+                     FontWeight="SemiBold"
+                     Foreground="#F8FAFC"
+                     TextWrapping="Wrap" />
+          <TextBlock x:Name="SubtitleText"
+                     Text="VIDEOGENERATOR"
+                     FontSize="10"
+                     FontWeight="Bold"
+                     Foreground="#64748B" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Message Body -->
+      <ScrollViewer Grid.Row="1" MaxHeight="260" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+        <TextBlock x:Name="MessageText"
+                   FontSize="13"
+                   LineHeight="20"
+                   Foreground="#CBD5E1"
+                   TextWrapping="Wrap" />
+      </ScrollViewer>
+
+      <!-- Action Buttons -->
+      <StackPanel Grid.Row="2"
+                  Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="8">
+        <Button x:Name="TertiaryButton"
+                Classes="subtle"
+                Content="Cancel"
+                IsVisible="False"
+                MinWidth="88"
+                Click="TertiaryButton_Click" />
+        <Button x:Name="SecondaryButton"
+                Classes="subtle"
+                Content="No"
+                IsVisible="False"
+                MinWidth="88"
+                Click="SecondaryButton_Click" />
+        <Button x:Name="PrimaryButton"
+                Classes="accent"
+                Content="OK"
+                MinWidth="96"
+                Click="PrimaryButton_Click" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

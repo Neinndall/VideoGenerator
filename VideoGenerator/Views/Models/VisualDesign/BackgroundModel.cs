@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using System.Windows.Media.Imaging;
+using Avalonia.Media.Imaging;
 
 namespace VideoGenerator.Views.Models
 {
@@ -9,7 +9,7 @@ namespace VideoGenerator.Views.Models
         private string _previewText = "First Encounter · Aatrox";
 
         [ObservableProperty]
-        private BitmapImage _previewImage;
+        private Bitmap _previewImage;
 
         [ObservableProperty]
         private string _customBackgroundPath;

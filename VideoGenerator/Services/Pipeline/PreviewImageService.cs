@@ -1,14 +1,14 @@
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using VideoGenerator.Models;
 
 namespace VideoGenerator.Services
 {
     /// <summary>
-    /// Produces frozen WPF preview images from parsed events without mutating UI state.
+    /// Produces immutable Avalonia preview bitmaps from parsed events without mutating UI state.
     /// </summary>
     public sealed class PreviewImageService
     {
@@ -21,7 +21,7 @@ namespace VideoGenerator.Services
             _settings = settings;
         }
 
-        public async Task<ImageSource> CreateAsync(ParsedEvent parsedEvent, CancellationToken cancellationToken)
+        public async Task<IImage> CreateAsync(ParsedEvent parsedEvent, CancellationToken cancellationToken)
         {
             if (parsedEvent == null)
             {
@@ -41,14 +41,8 @@ namespace VideoGenerator.Services
                 return null;
             }
 
-            var bitmap = new BitmapImage();
             using var stream = new MemoryStream(bytes);
-            bitmap.BeginInit();
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.StreamSource = stream;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            return bitmap;
+            return new Bitmap(stream);
         }
     }
 }

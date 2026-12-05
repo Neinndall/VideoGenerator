@@ -1,0 +1,495 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VideoGenerator.Views.SettingsView">
+
+  <UserControl.Styles>
+    <Style Selector="Border.settings-card">
+      <Setter Property="Background" Value="#111722" />
+      <Setter Property="BorderBrush" Value="#1C2433" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.settings-hero">
+      <Setter Property="Background" Value="#141C2A" />
+      <Setter Property="BorderBrush" Value="#1C2433" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="18,14" />
+    </Style>
+    <Style Selector="Border.hero-icon">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Background" Value="#0F233A" />
+      <Setter Property="BorderBrush" Value="#1E3A5F" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,14,0" />
+    </Style>
+  </UserControl.Styles>
+
+  <TabControl SelectedIndex="0">
+    <!-- TAB 1: GENERAL & MEDIA -->
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M3,7 A2,2 0 0,1 5,5 H9.5 L11.5,7 H19 A2,2 0 0,1 21,9 V18 A2,2 0 0,1 19,20 H5 A2,2 0 0,1 3,18 Z"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="GENERAL &amp; MEDIA" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,14,6,14">
+        <StackPanel Spacing="16">
+          <!-- CARD 1: LEAGUE OF LEGENDS INSTALLATION -->
+          <Border Classes="settings-card">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M12,12 L20,7.5 M12,12 V21 M12,12 L4,7.5"
+                              Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="League of Legends installation" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Local Riot WAD archives used for champion portraits, items, skins, and splash artwork without external CDNs."
+                               FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,18" Spacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Game directory" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding Settings.LeagueGameDirectory, Mode=OneWay}"
+                             Watermark="e.g. C:\Riot Games\League of Legends"
+                             IsReadOnly="True"
+                             Margin="0,0,10,0" />
+                    <Button Grid.Column="1" Classes="accent" Content="Browse..." MinWidth="96" Click="SelectLeagueGameDirectory_Click" />
+                  </Grid>
+                </StackPanel>
+
+                <!-- Live WAD Inspection Status -->
+                <Border Classes="well" Padding="14">
+                  <Grid ColumnDefinitions="*,14,Auto,10,Auto">
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="3">
+                      <TextBlock x:Name="GameStatusTitle"
+                                 Text="Checking installation..."
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="#38BDF8" />
+                      <TextBlock x:Name="GameStatusDescription"
+                                 Text="Inspecting Game and Plugins archives..."
+                                 FontSize="11.5"
+                                 Foreground="#94A3B8"
+                                 TextWrapping="Wrap" />
+                      <TextBlock x:Name="ActiveGameDirectoryText"
+                                 Text=""
+                                 FontSize="11"
+                                 Foreground="#64748B"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Grid.Column="2"
+                            Background="#0E1420"
+                            BorderBrush="#1C2433"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="16,10"
+                            MinWidth="128"
+                            VerticalAlignment="Center">
+                      <StackPanel Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="GAME WADS" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="GameArchiveCountText" Text="—" FontSize="20" FontWeight="Bold" Foreground="#F1F5F9" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="4"
+                            Background="#0E1420"
+                            BorderBrush="#1C2433"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="16,10"
+                            MinWidth="128"
+                            VerticalAlignment="Center">
+                      <StackPanel Spacing="2" HorizontalAlignment="Center">
+                        <TextBlock Text="PLUGINS" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="PluginArchiveCountText" Text="—" FontSize="20" FontWeight="Bold" Foreground="#F1F5F9" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- CARD 2: WORKSPACE PATHS & DICTIONARY -->
+          <Grid ColumnDefinitions="7*,14,5*">
+            <Border Grid.Column="0" Classes="settings-card">
+              <StackPanel>
+                <Border Classes="settings-hero">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Grid.Column="0" Classes="hero-icon">
+                      <Viewbox Width="18" Height="18">
+                        <Canvas Width="24" Height="24">
+                          <Path Data="M3,7 A2,2 0 0,1 5,5 H9.5 L11.5,7 H19 A2,2 0 0,1 21,9 V18 A2,2 0 0,1 19,20 H5 A2,2 0 0,1 3,18 Z"
+                                Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" />
+                        </Canvas>
+                      </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="Media source directory" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                      <TextBlock Text="Default root folder containing extracted League voice-over event folders."
+                                 FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <StackPanel Margin="18,16,18,18" Spacing="8">
+                  <TextBlock Text="Default voice-over folder" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding Settings.MediaSourceDirectory, Mode=TwoWay}"
+                             Watermark="Select default folder containing event audio folders..."
+                             Margin="0,0,10,0" />
+                    <Button Grid.Column="1" Classes="subtle" Content="Browse..." MinWidth="90" Click="SelectMediaDirectory_Click" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="settings-card">
+              <StackPanel>
+                <Border Classes="settings-hero">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Grid.Column="0" Classes="hero-icon">
+                      <Viewbox Width="18" Height="18">
+                        <Canvas Width="24" Height="24">
+                          <Path Data="M4,5 H13 M8.5,3 V5 M6,5 C6,9.5 9.5,13 13,14 M11,5 C10,9 7,12 4,14 M13,20 L17,10 L21,20 M14.3,17 H19.7"
+                                Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                        </Canvas>
+                      </Viewbox>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="HUD localization" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                      <TextBlock Text="Active dictionary language for event titles and dialogues."
+                                 FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+
+                <StackPanel Margin="18,16,18,18" Spacing="8">
+                  <TextBlock Text="Default dictionary language" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                  <ComboBox ItemsSource="{Binding LanguageOptions}"
+                            SelectedItem="{Binding Settings.DefaultDictionaryLanguage, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
+    <!-- TAB 2: PROCESSING -->
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M12,3 L21,8 L12,13 L3,8 Z M3,13 L12,18 L21,13 M3,17 L12,22 L21,17"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="PROCESSING" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,14,6,14">
+        <Grid ColumnDefinitions="7*,14,5*">
+          <!-- AUDIO TIMELINE -->
+          <Border Grid.Column="0" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M3,12 H6 L8,5 L12,19 L15,9 L17,12 H21"
+                              Stroke="#38BDF8" StrokeThickness="1.9" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Audio timeline" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Timing and pacing of concatenated voice tracks."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,20" Spacing="8">
+                <TextBlock Text="Silence between tracks (seconds)" FontSize="12.5" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBlock Text="Space inserted via FFmpeg apad between concatenated voice clips or at the end of a merged family."
+                           FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <ComboBox ItemsSource="{Binding SilenceOptions}"
+                          SelectedItem="{Binding Settings.SilenceDuration, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- AUDIO FAMILIES -->
+          <Border Grid.Column="2" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M12,3 L21,8 L12,13 L3,8 Z M3,13 L12,18 L21,13"
+                              Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Audio families" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="How related voice lines in subfolders are grouped."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,20">
+                <Border Classes="well" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+                      <TextBlock Text="Merge audio families" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                      <TextBlock Text="Joins bracketed audio family subfolders continuously into one cached WAV before adding trailing silence."
+                                 FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding Settings.MergeAudioFamilies, Mode=TwoWay}"
+                                  OnContent="ON"
+                                  OffContent="OFF"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </ScrollViewer>
+    </TabItem>
+
+    <!-- TAB 3: TRANSCRIPTION -->
+    <TabItem>
+      <TabItem.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Viewbox Width="15" Height="15">
+            <Canvas Width="24" Height="24">
+              <Path Data="M12,3 A3,3 0 0,0 9,6 V12 A3,3 0 0,0 15,12 V6 A3,3 0 0,0 12,3 Z M5,11 A7,7 0 0,0 19,11 M12,18 V21 M8,21 H16"
+                    Stroke="{Binding $parent[TabItem].Foreground}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="TRANSCRIPTION" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+      </TabItem.Header>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,14,6,14">
+        <Grid ColumnDefinitions="7*,14,5*" RowDefinitions="Auto,16,Auto">
+          <!-- TOP-LEFT: WHISPER RECOGNITION -->
+          <Border Grid.Row="0" Grid.Column="0" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M12,3 A3,3 0 0,0 9,6 V12 A3,3 0 0,0 15,12 V6 A3,3 0 0,0 12,3 Z M5,11 A7,7 0 0,0 19,11 M12,18 V21"
+                              Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Whisper recognition" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Offline local Speech-to-Text engine and HUD dialogue bubbles."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,18" Spacing="14">
+                <Border Classes="well" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,12,0">
+                      <TextBlock Text="Enable audio transcription" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                      <TextBlock Text="Turning this OFF disables Whisper transcription and hides speech bubbles in previews and videos."
+                                 FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding Settings.EnableTranscriptions, Mode=TwoWay}"
+                                  OnContent="ON"
+                                  OffContent="OFF"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,14,*" IsEnabled="{Binding Settings.EnableTranscriptions}">
+                  <StackPanel Grid.Column="0" Spacing="6">
+                    <TextBlock Text="Whisper model" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <ComboBox ItemsSource="{Binding WhisperModelOptions}"
+                              SelectedItem="{Binding Settings.WhisperModel, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch" />
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="2" Spacing="6">
+                    <TextBlock Text="Audio language" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                    <ComboBox x:Name="WhisperLangComboBox"
+                              HorizontalAlignment="Stretch"
+                              SelectionChanged="WhisperLangComboBox_SelectionChanged" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- TOP-RIGHT: PERFORMANCE / CPU THREADS -->
+          <Border Grid.Row="0" Grid.Column="2" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M7,7 H17 V17 H7 Z M9,3 V7 M15,3 V7 M9,17 V21 M15,17 V21 M3,9 H7 M3,15 H7 M17,9 H21 M17,15 H21"
+                              Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Performance" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Local CPU resources for inference."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,20" Spacing="10" IsEnabled="{Binding Settings.EnableTranscriptions}">
+                <TextBlock Text="CPU threads" FontSize="12.5" FontWeight="SemiBold" Foreground="#E2E8F0" />
+                <TextBlock Text="Choose how many processor threads Whisper may use during batch preparation."
+                           FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,48" Margin="0,6,0,0">
+                  <Slider Grid.Column="0"
+                          Minimum="1"
+                          Maximum="{Binding MaxCpuThreads}"
+                          TickFrequency="1"
+                          IsSnapToTickEnabled="True"
+                          Value="{Binding Settings.WhisperThreadCount, Mode=TwoWay}"
+                          VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Settings.WhisperThreadCount}"
+                             FontSize="17"
+                             FontWeight="Bold"
+                             Foreground="#38BDF8"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- BOTTOM-LEFT: AMBIENT CLEANUP -->
+          <Border Grid.Row="2" Grid.Column="0" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M12,3 L14.5,9.5 L21,12 L14.5,14.5 L12,21 L9.5,14.5 L3,12 L9.5,9.5 Z"
+                              Stroke="#38BDF8" StrokeThickness="1.7" StrokeJoin="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Transcript cleanup" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Automatic filtering of Whisper ambient noise tags."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,18" IsEnabled="{Binding Settings.EnableTranscriptions}">
+                <Border Classes="well" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+                      <TextBlock Text="Clean ambient audio tags" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                      <TextBlock Text="Removes bracketed tags like [BLANK_AUDIO] or [MUSIC] automatically while keeping parentheses intact."
+                                 FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding Settings.CleanWhisperHallucinations, Mode=TwoWay}"
+                                  OnContent="ON"
+                                  OffContent="OFF"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- BOTTOM-RIGHT: BATCH CACHE -->
+          <Border Grid.Row="2" Grid.Column="2" Classes="settings-card" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Classes="settings-hero">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Grid.Column="0" Classes="hero-icon">
+                    <Viewbox Width="18" Height="18">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M21,12 A9,9 0 1,1 18.36,5.64 M21,4 V10 H15"
+                              Stroke="#38BDF8" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" />
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Batch cache" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+                    <TextBlock Text="Reuse or overwrite saved dialogues."
+                               FontSize="11.5" Foreground="#64748B" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <StackPanel Margin="18,16,18,18" IsEnabled="{Binding Settings.EnableTranscriptions}">
+                <Border Classes="well" Padding="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+                      <TextBlock Text="Force batch re-transcription" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                      <TextBlock Text="Re-runs Whisper on all selected events during Stage 1 even if a transcript already exists in dialogues.json."
+                                 FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1"
+                                  IsChecked="{Binding Settings.ForceBatchRetranscribe, Mode=TwoWay}"
+                                  OnContent="ON"
+                                  OffContent="OFF"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </ScrollViewer>
+    </TabItem>
+  </TabControl>
+</UserControl>

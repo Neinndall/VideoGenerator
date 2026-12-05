@@ -1,17 +1,17 @@
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Drawing;
+using SixLabors.ImageSharp.Drawing.Processing;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 using System;
 using System.IO;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using MaterialDesignThemes.Wpf;
+using System.Numerics;
 
 namespace VideoGenerator.Views.Helpers
 {
     /// <summary>
-    /// Preview-only artwork. The real pipeline always uses the event's own icon.
-    /// Renders a Material Design vector glyph to a transparent PNG with a dark
-    /// navy tile, so the design editor never needs a flat placeholder bitmap.
+    /// Preview-only artwork for the HUD Designer. Renders a crisp dark obsidian-navy
+    /// emblem with a cyan dialogue icon using ImageSharp so it requires no UI thread.
     /// </summary>
     internal static class PreviewIconArtwork
     {
@@ -19,70 +19,57 @@ namespace VideoGenerator.Views.Helpers
         {
             if (File.Exists(path)) return path;
 
-            const int size = 360; // 2x resolution for crisp downscaling to HUD size.
-            var background = new LinearGradientBrush(
-                (Color)ColorConverter.ConvertFromString("#17283D"),
-                (Color)ColorConverter.ConvertFromString("#0C1422"),
-                new Point(0, 0), new Point(1, 1));
+            const int size = 360;
+            using var image = new Image<Rgba32>(size, size);
 
-            var icon = new PackIcon
+            image.Mutate(ctx =>
             {
-                Kind = PackIconKind.CommentTextOutline,
-                Width = 138,
-                Height = 138,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B8E8FF")),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
+                // Deep obsidian-navy gradient tile inset by 6px so outer corners remain transparent
+                var bgBrush = new LinearGradientBrush(
+                    new PointF(0, 0),
+                    new PointF(size, size),
+                    GradientRepetitionMode.None,
+                    new ColorStop(0f, Color.ParseHex("#17283D")),
+                    new ColorStop(1f, Color.ParseHex("#0C1422")));
 
-            var center = new Border
-            {
-                Width = 206,
-                Height = 206,
-                CornerRadius = new CornerRadius(103),
-                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#20354C")),
-                BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#31516D")),
-                BorderThickness = new Thickness(2),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Child = icon
-            };
+                var tileRect = new RectangularPolygon(6f, 6f, size - 12f, size - 12f);
+                ctx.Fill(bgBrush, tileRect);
+                ctx.Draw(Color.ParseHex("#34506A"), 3f, tileRect);
 
-            var tile = new Border
-            {
-                Margin = new Thickness(4),
-                CornerRadius = new CornerRadius(28),
-                Background = background,
-                BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#34506A")),
-                BorderThickness = new Thickness(3),
-                Child = center
-            };
-            var root = new Grid
-            {
-                Width = size,
-                Height = size,
-                Background = Brushes.Transparent,
-                Children = { tile }
-            };
+                // Subtle inner circular medallion
+                var circle = new EllipsePolygon(size / 2f, size / 2f, 108f);
+                ctx.Fill(Color.ParseHex("#20354C"), circle);
+                ctx.Draw(Color.ParseHex("#38BDF8"), 3f, circle);
 
-            root.Measure(new Size(size, size));
-            root.Arrange(new Rect(0, 0, size, size));
-            root.UpdateLayout();
+                // Crisp cyan dialogue bubble glyph
+                var bubbleRect = new RectangularPolygon(122f, 126f, 116f, 84f);
+                ctx.Draw(Color.ParseHex("#B8E8FF"), 8f, bubbleRect);
 
-            var bitmap = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(root);
-            var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                // Three horizontal text bars inside the bubble
+                ctx.DrawLine(Color.ParseHex("#B8E8FF"), 7f, new PointF(144f, 152f), new PointF(216f, 152f));
+                ctx.DrawLine(Color.ParseHex("#B8E8FF"), 7f, new PointF(144f, 172f), new PointF(204f, 172f));
+                ctx.DrawLine(Color.ParseHex("#B8E8FF"), 7f, new PointF(144f, 192f), new PointF(186f, 192f));
 
-            string directory = Path.GetDirectoryName(path)
+                // Speech bubble tail
+                var tail = new Polygon(new LinearLineSegment(
+                    new PointF(148f, 210f),
+                    new PointF(148f, 238f),
+                    new PointF(180f, 210f)));
+                ctx.Fill(Color.ParseHex("#B8E8FF"), tail);
+            });
+
+            string directory = System.IO.Path.GetDirectoryName(path)
                 ?? throw new ArgumentException("A full preview asset path is required.", nameof(path));
             Directory.CreateDirectory(directory);
             string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                using (var stream = File.Create(temporary))
-                    encoder.Save(stream);
+                image.SaveAsPng(temporary);
                 File.Move(temporary, path, overwrite: false);
+            }
+            catch (IOException) when (File.Exists(path))
+            {
+                // Created concurrently by another caller.
             }
             finally
             {

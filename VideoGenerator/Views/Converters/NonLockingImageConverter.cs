@@ -1,8 +1,8 @@
+using Avalonia.Data.Converters;
+using Avalonia.Media.Imaging;
 using System;
 using System.Globalization;
 using System.IO;
-using System.Windows.Data;
-using System.Windows.Media.Imaging;
 
 namespace VideoGenerator.Views.Converters
 {
@@ -10,18 +10,13 @@ namespace VideoGenerator.Views.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is string path && !string.IsNullOrEmpty(path) && File.Exists(path))
+            if (value is string path && !string.IsNullOrWhiteSpace(path) && File.Exists(path))
             {
                 try
                 {
-                    var bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-                    bitmap.UriSource = new Uri(path, UriKind.Absolute);
-                    bitmap.EndInit();
-                    bitmap.Freeze();
-                    return bitmap;
+                    byte[] bytes = File.ReadAllBytes(path);
+                    using var ms = new MemoryStream(bytes);
+                    return new Bitmap(ms);
                 }
                 catch
                 {
@@ -32,8 +27,6 @@ namespace VideoGenerator.Views.Converters
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+            => throw new NotSupportedException();
     }
 }
