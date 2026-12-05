@@ -78,9 +78,8 @@ namespace VideoGenerator.Services
                         _aliases.InvalidateChampionCatalog();
                         // Alias collections are bound to the Mapping view:
                         // never reset an ObservableCollection on a worker thread.
-                        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-                        if (dispatcher != null && !dispatcher.CheckAccess())
-                            await dispatcher.InvokeAsync(_aliases.LoadAliases);
+                        if (Avalonia.Application.Current != null && !Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+                            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(_aliases.LoadAliases);
                         else
                             _aliases.LoadAliases();
                     }

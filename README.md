@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="VideoGenerator/Resources/logo.png" alt="VideoGenerator logo" width="104">
+  <img src="VideoGenerator/Resources/img/logo.png" alt="VideoGenerator logo" width="104">
 </div>
 
 # 🎬 VideoGenerator
@@ -8,7 +8,7 @@
 [![Downloads](https://img.shields.io/github/downloads/Neinndall/VideoGenerator/total?color=blue&logo=github&logoColor=white&label=Downloads&style=flat)](https://github.com/Neinndall/VideoGenerator/releases)
 [![License](https://img.shields.io/github/license/Neinndall/VideoGenerator)](LICENSE)
 
-VideoGenerator is a Windows application for turning **League of Legends voice-over event folders into polished, localized 1080p showcase videos**. It brings folder analysis, event recognition, voice transcription, HUD design, dialogue review, and video rendering together in one production workspace.
+VideoGenerator is a modern desktop studio built with **Avalonia UI 11.2.5** and **.NET 10** for turning **League of Legends voice-over event folders into polished, localized 1080p showcase videos**. It brings folder analysis, event recognition, voice transcription, HUD design, dialogue review, and video rendering together in one Luxury Obsidian IDE workspace.
 
 The app uses the League of Legends files installed on your PC to find champion portraits, skin artwork, items, monsters, structures, and other game imagery. No external image or hash catalog service is required for game assets.
 
@@ -24,11 +24,11 @@ The app uses the League of Legends files installed on your PC to find champion p
 
 ### Installation and first launch
 
-1. Check the [Releases page](https://github.com/Neinndall/VideoGenerator/releases) for an available build. **VideoGenerator 2.0 is not yet available as a published installer.**
+1. Check the [Releases page](https://github.com/Neinndall/VideoGenerator/releases) for an available build.
 2. When using a packaged build, extract the complete archive and launch `VideoGenerator.exe`.
-3. Open **Settings → General & Media** and select your League of Legends installation directory, containing the **Game** and **Plugins** folders. The application checks whether the WAD files are available.
+3. Open **Settings → General & Media** and select your League of Legends installation directory, containing the **Game** and **Plugins** folders. The application inspects and hot-reloads the WAD archives immediately without requiring a restart.
 4. Choose your media source and preferred dictionary language, then adjust audio and transcription settings as needed.
-5. Open **Dashboard** and select **SCAN FOLDERS** to analyze your voice-over folders.
+5. Open **Production Studio** and select **Analyze** to scan your voice-over folders.
 
 VideoGenerator never replaces the game installation path you chose with an automatic default. Previously saved settings and locally cached assets are reused.
 
@@ -41,7 +41,8 @@ The central workspace for turning a collection of voice-over folders into finish
 - **Folder Analysis:** Scan voice-over event directories, including supported `_cast2D` and `_cast3D` folders, and associate their audio tracks with the correct events.
 - **Detected Pipeline:** Review recognized events, audio availability, missing images, and events that need a new mapping. Filter by **All**, **Errors**, **Pending**, or **Mapping**.
 - **Selection and Search:** Search events, select individual entries or all currently visible events, and process the chosen selection.
-- **Live Preview:** See the final HUD composition at **1920 × 1080**, with the selected event text and icon.
+- **Live Preview & Manual Icons:** See the final HUD composition at **1920 × 1080**, click to maximize, import custom icon overrides (`Add Icon` / `Change Icon`), or restore the automatic Riot WAD icon.
+- **Collapsible Engine Console:** Monitor real-time semantic logs with quick icon actions to clear or hide/expand the console pane.
 - **Quick Edit:** Correct the HUD text, icon category, or image lookup for an individual event and apply the changes.
 - **Retry Icons:** Reattempt missing game artwork without repeating the audio folder scan.
 - **Export Manifest:** Save an event analysis report as JSON without including source audio, transcripts, or absolute media paths.
@@ -81,7 +82,7 @@ Assemble generated MP4 clips into one finished montage without modifying the sou
 
 - **Media Library:** Import existing video files or scan `Generated/Media/` for clips rendered in Dashboard.
 - **Timeline:** Organize linked video/audio lanes and a background-music track, split or trim clips, reorder segments and inspect real audio waveforms.
-- **Program Monitor:** Play, loop, seek and navigate between clips with keyboard shortcuts.
+- **Program Monitor:** Self-contained FFmpeg + NAudio preview engine (`WriteableBitmap` + synced audio) with Play/Pause, Loop (`L`), scrubbing on the Time Ruler, and dedicated Audio-Only track cards.
 - **Editable Projects:** Save or reopen `.vgproject` files, including track mute, audio gain, clip trims and music settings (Ctrl+S, Ctrl+O, Ctrl+N).
 - **Render As:** Choose built-in or personal export presets, including H.264 CPU/NVIDIA encoder settings, resolution, frame rate and audio quality; preview track mute and mix settings are honored by the MP4 export.
 - **Safe Export:** Preserve original source files and ask before replacing an existing output; failed exports leave previous output intact.
@@ -159,25 +160,8 @@ Generated HUD images and MP4 videos are organized in the application's `Generate
 | --- | --- |
 | **Ctrl + 1–6** | Switch between the six workspaces |
 | **Ctrl + F** | Focus event search in Dashboard |
-| **Ctrl + B** | Collapse or expand the navigation sidebar |
-
-## 🛠️ Build from Source
-
-The repository targets **.NET 10 / WPF** and references the sibling `LeagueToolkit-4.1.0-beta.53` source checkout. Keep that checkout beside the VideoGenerator project when compiling.
-
-From the repository root:
-
-```powershell
-dotnet restore VideoGenerator/VideoGenerator.csproj
-dotnet build VideoGenerator/VideoGenerator.csproj -c Release
-dotnet run --project VideoGenerator/VideoGenerator.csproj -c Release
-```
-
-To run the test suite:
-
-```powershell
-dotnet test VideoGenerator.Tests/VideoGenerator.Tests.csproj -c Release
-```
+| **Ctrl + B** | Collapse or expand the navigation sidebar (starts collapsed by default) |
+| **Esc** | Cancel the currently running background task |
 
 ## 🤝 Contributing
 

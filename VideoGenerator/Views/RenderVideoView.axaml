@@ -1,0 +1,375 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VideoGenerator.Views.RenderVideoView">
+
+  <Grid RowDefinitions="Auto,*,6,290">
+    <!-- ROW 0: PROJECT & EXPORT TOOLBAR -->
+    <Border Grid.Row="0" Classes="panel" Padding="10,8" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="subtle" Content="New" Click="NewProject_Click" />
+          <Button Classes="subtle" Content="Open Project..." Click="OpenProject_Click" />
+          <Button Classes="subtle" Content="Save Project" Click="SaveProject_Click" />
+          <Border Width="1" Height="18" Background="#1C2433" Margin="4,0" />
+          <TextBox x:Name="ProjectNameBox" Width="210" Text="Untitled montage" TextChanged="ProjectNameBox_TextChanged" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock x:Name="TotalDurationText" Text="00:00.0" FontFamily="Consolas, monospace" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Button Classes="subtle" Content="+ Import Media" Click="ImportMedia_Click" />
+          <Button Classes="subtle" Content="♫ Add Music" Click="SelectMusic_Click" />
+          <Button Classes="accent" Content="▶ Render As..." Click="OpenRenderExport_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ROW 1: TOP STUDIO SPLIT (MEDIA LIBRARY | PROGRAM MONITOR | CLIP INSPECTOR) -->
+    <Grid Grid.Row="1" ColumnDefinitions="280,6,*,6,270">
+      <!-- MEDIA LIBRARY -->
+      <Border x:Name="MediaLibraryBorder"
+              Grid.Column="0"
+              Classes="panel"
+              Padding="10"
+              DragDrop.AllowDrop="True">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+            <TextBlock Grid.Column="0" Text="MEDIA LIBRARY" Classes="section-title" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="Drop files/folders" FontSize="10" Foreground="#475569" VerticalAlignment="Center" />
+          </Grid>
+
+          <TextBox x:Name="LibrarySearchBox"
+                   Grid.Row="1"
+                   Watermark="Filter media..."
+                   TextChanged="LibrarySearchBox_TextChanged"
+                   Margin="0,0,0,8" />
+
+          <Border Grid.Row="2" Classes="well" Padding="4">
+            <ListBox x:Name="MediaLibraryList"
+                     ItemsSource="{Binding Library}"
+                     DoubleTapped="MediaLibraryList_DoubleTapped">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="8,6">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <StackPanel Grid.Column="0" Spacing="1">
+                        <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding TimeDisplay}" FontSize="10" Foreground="#64748B" />
+                      </StackPanel>
+                      <Border Grid.Column="1"
+                              CornerRadius="4"
+                              Padding="5,1"
+                              Margin="6,0"
+                              VerticalAlignment="Center"
+                              Background="{Binding BadgeBackground}">
+                        <TextBlock Text="{Binding FormatBadge}" FontSize="9.5" FontWeight="Bold" Foreground="{Binding BadgeForeground}" />
+                      </Border>
+                      <Button Grid.Column="2"
+                              Classes="ghost"
+                              Content="+"
+                              Padding="6,2"
+                              Click="AddLibraryItemToTimeline_Click"
+                              ToolTip.Tip="Append to timeline" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1" ResizeDirection="Columns" Width="4" Background="Transparent" />
+
+      <!-- PROGRAM MONITOR -->
+      <Border Grid.Column="2" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,6">
+            <TextBlock Grid.Column="0" Text="PROGRAM MONITOR" Classes="section-title" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" x:Name="MonitorTimecodeText"
+                       Text="00:00.0 / 00:00.0"
+                       FontFamily="Consolas, monospace"
+                       FontSize="11.5"
+                       Foreground="#94A3B8" />
+          </Grid>
+
+          <!-- Video / Audio Surface -->
+          <Border Grid.Row="1" Classes="well" Background="#04070C" ClipToBounds="True">
+            <Grid>
+              <Image x:Name="ProgramMonitorImage" Stretch="Uniform" />
+
+              <!-- Audio-only indicator card -->
+              <Border x:Name="AudioOnlyCard"
+                      IsVisible="False"
+                      Background="#111722"
+                      BorderBrush="#1E3A5F"
+                      BorderThickness="1"
+                      CornerRadius="10"
+                      Padding="24,18"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                <StackPanel Spacing="6" HorizontalAlignment="Center">
+                  <TextBlock Text="♫ AUDIO CLIP" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="AudioOnlyTitleText" Text="Audio Track" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <TextBlock x:Name="MonitorEmptyText"
+                         Text="Add video or audio clips to the timeline to preview"
+                         FontSize="12"
+                         Foreground="#475569"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <!-- Transport Controls -->
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+              <Button x:Name="PlayPauseButton" Classes="accent" Content="▶ Play" MinWidth="78" Click="PlayPause_Click" />
+              <Button Classes="subtle" Content="■ Stop" Click="Stop_Click" />
+              <Button x:Name="LoopButton" Classes="pill" Content="LOOP: OFF" Click="ToggleLoop_Click" ToolTip.Tip="Toggle Loop Playback (L)" />
+            </StackPanel>
+
+            <Slider x:Name="SeekSlider"
+                    Grid.Column="1"
+                    Minimum="0"
+                    Maximum="1"
+                    Margin="12,0"
+                    VerticalAlignment="Center"
+                    PointerReleased="SeekSlider_PointerReleased" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="Vol" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+              <Slider x:Name="MonitorVolumeSlider" Width="76" Minimum="0" Maximum="1" Value="1" ValueChanged="MonitorVolume_ValueChanged" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="3" ResizeDirection="Columns" Width="4" Background="Transparent" />
+
+      <!-- CLIP INSPECTOR -->
+      <Border Grid.Column="4" Classes="panel" Padding="10">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Grid.Row="0" Text="CLIP INSPECTOR" Classes="section-title" Margin="0,0,0,8" />
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="10">
+              <TextBlock x:Name="SelectedClipTitleText" Text="No clip selected" FontSize="12.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextWrapping="Wrap" />
+
+              <Grid ColumnDefinitions="*,*">
+                <StackPanel Grid.Column="0" Spacing="3">
+                  <TextBlock Text="Trim Start (s)" FontSize="10.5" Foreground="#94A3B8" />
+                  <TextBox x:Name="TrimStartBox" Text="0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="Duration (s)" FontSize="10.5" Foreground="#94A3B8" />
+                  <TextBox x:Name="TrimDurationBox" Text="0" />
+                </StackPanel>
+              </Grid>
+
+              <Button Classes="accent" Content="Apply Trim" HorizontalAlignment="Stretch" Click="ApplyTrim_Click" />
+
+              <Border Height="1" Background="#1C2433" Margin="0,2" />
+
+              <TextBlock Text="CLIP ACTIONS" Classes="section-title" />
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0" Classes="subtle" Content="◀ Move Left" HorizontalAlignment="Stretch" Click="MoveClipLeft_Click" />
+                <Button Grid.Column="1" Classes="subtle" Content="Move Right ▶" HorizontalAlignment="Stretch" Click="MoveClipRight_Click" />
+              </Grid>
+              <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0" Classes="subtle" Content="✂ Split" HorizontalAlignment="Stretch" Click="SplitClip_Click" />
+                <Button Grid.Column="1" Classes="subtle" Content="Duplicate" HorizontalAlignment="Stretch" Click="DuplicateClip_Click" />
+              </Grid>
+              <Button Classes="danger" Content="Remove Clip" HorizontalAlignment="Stretch" Click="RemoveSelectedClip_Click" />
+
+              <Border Height="1" Background="#1C2433" Margin="0,2" />
+
+              <!-- BACKGROUND MUSIC -->
+              <TextBlock Text="BACKGROUND MUSIC TRACK" Classes="section-title" />
+              <TextBlock x:Name="MusicNameText" Text="No music track" FontSize="11.5" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" />
+              <Grid ColumnDefinitions="*,Auto">
+                <Button Grid.Column="0" Classes="subtle" Content="Choose Music..." HorizontalAlignment="Stretch" Click="SelectMusic_Click" />
+                <Button Grid.Column="1" Classes="ghost" Content="Clear" Click="ClearMusic_Click" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- HORIZONTAL SPLITTER -->
+    <GridSplitter Grid.Row="2" ResizeDirection="Rows" Height="4" Background="Transparent" />
+
+    <!-- ROW 3: MULTI-TRACK TIMELINE -->
+    <Border x:Name="TimelineDropBorder"
+            Grid.Row="3"
+            Classes="panel"
+            Padding="10"
+            DragDrop.AllowDrop="True">
+      <Grid RowDefinitions="Auto,*">
+        <!-- Timeline Toolbar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="TIMELINE SEQUENCE" Classes="section-title" VerticalAlignment="Center" />
+            <TextBlock Text="(Click ruler to scrub · Drop media directly onto tracks)" FontSize="10.5" Foreground="#475569" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="Zoom" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+            <Slider x:Name="ZoomSlider" Width="100" Minimum="6" Maximum="40" Value="14" ValueChanged="ZoomSlider_ValueChanged" />
+          </StackPanel>
+        </Grid>
+
+        <!-- Track Headers + Scrollable Lanes -->
+        <Grid Grid.Row="1" ColumnDefinitions="150,*">
+          <!-- LEFT TRACK MIXER HEADERS -->
+          <Grid Grid.Column="0" RowDefinitions="26,70,70,48" Margin="0,0,8,0">
+            <Border Grid.Row="0" Background="#0E1420" CornerRadius="4" Padding="6,2">
+              <TextBlock Text="TIME RULER" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Track 1: Video -->
+            <Border Grid.Row="1" Classes="well" Padding="8,6" Margin="0,4,0,0">
+              <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="V1 · VIDEO" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                  <ToggleButton Grid.Column="1" x:Name="MuteVideoToggle" Content="M" FontSize="10" Padding="6,1" Click="MixerChanged_Click" />
+                </Grid>
+                <TextBlock Grid.Row="1" Text="Main video lane" FontSize="10" Foreground="#475569" VerticalAlignment="Bottom" />
+              </Grid>
+            </Border>
+
+            <!-- Track 2: Clip Audio -->
+            <Border Grid.Row="2" Classes="well" Padding="8,6" Margin="0,4,0,0">
+              <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="A1 · AUDIO" FontSize="10.5" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center" />
+                  <ToggleButton Grid.Column="1" x:Name="MuteClipAudioToggle" Content="M" FontSize="10" Padding="6,1" Click="MixerChanged_Click" />
+                </Grid>
+                <Slider x:Name="ClipAudioVolumeSlider" Grid.Row="1" Minimum="0" Maximum="1.5" Value="1.0" ValueChanged="MixerSlider_ValueChanged" VerticalAlignment="Bottom" />
+              </Grid>
+            </Border>
+
+            <!-- Track 3: Music -->
+            <Border Grid.Row="3" Classes="well" Padding="8,4" Margin="0,4,0,0">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="A2 · BGM" FontSize="10" FontWeight="Bold" Foreground="#818CF8" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <Slider x:Name="MusicVolumeSlider" Grid.Column="1" Minimum="0" Maximum="1.5" Value="0.25" ValueChanged="MixerSlider_ValueChanged" VerticalAlignment="Center" />
+                <ToggleButton x:Name="MuteMusicToggle" Grid.Column="2" Content="M" FontSize="10" Padding="5,1" Margin="4,0,0,0" Click="MixerChanged_Click" />
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- RIGHT SCROLLABLE TIMELINE + PLAYHEAD -->
+          <ScrollViewer x:Name="TimelineScrollViewer"
+                        Grid.Column="1"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+            <Grid x:Name="TimelineSurfaceGrid" RowDefinitions="26,70,70,48" MinWidth="900">
+              <!-- Time Ruler -->
+              <Border x:Name="TimeRulerBorder"
+                      Grid.Row="0"
+                      Background="#0E1420"
+                      BorderBrush="#1C2433"
+                      BorderThickness="0,0,0,1"
+                      Cursor="Hand"
+                      PointerPressed="TimeRuler_PointerPressed">
+                <Canvas x:Name="TimeRulerCanvas" Height="24" />
+              </Border>
+
+              <!-- Clips Track 1 (Video) + Track 2 (Audio) -->
+              <ListBox x:Name="TimelineClipsList"
+                       Grid.Row="1"
+                       Grid.RowSpan="2"
+                       ItemsSource="{Binding TimelineItems}"
+                       SelectionChanged="TimelineClipsList_SelectionChanged"
+                       Background="Transparent"
+                       Margin="0,4,0,0">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid RowDefinitions="66,66" Width="{Binding PixelWidth}">
+                      <!-- Video Block -->
+                      <Border Grid.Row="0"
+                              CornerRadius="5"
+                              Padding="8,5"
+                              Margin="0,0,0,4"
+                              Background="{Binding VideoLaneBackground}"
+                              BorderBrush="{Binding VideoLaneBorder}"
+                              BorderThickness="1">
+                        <Grid RowDefinitions="Auto,*">
+                          <Grid ColumnDefinitions="Auto,*">
+                            <TextBlock Text="{Binding IndexDisplay}" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,6,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                          <TextBlock Grid.Row="1" Text="{Binding VideoLaneCaption}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Bottom" />
+                        </Grid>
+                      </Border>
+
+                      <!-- Audio Block + Real Waveform -->
+                      <Border Grid.Row="1"
+                              CornerRadius="5"
+                              Padding="6,4"
+                              Background="#26131C"
+                              BorderBrush="#592331"
+                              BorderThickness="1">
+                        <Grid RowDefinitions="*,Auto">
+                          <ItemsControl Grid.Row="0" ItemsSource="{Binding WaveformPeaks}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <Border Width="2"
+                                        Height="{Binding}"
+                                        Background="#F87171"
+                                        CornerRadius="1"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding AudioFooterStatus}" FontSize="9.5" Foreground="#FCA5A5" />
+                            <TextBlock Grid.Column="1" Text="{Binding TimeDisplay}" FontSize="9.5" Foreground="#94A3B8" />
+                          </Grid>
+                        </Grid>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <!-- Track 3: Music Bar -->
+              <Border Grid.Row="3" Classes="well" Margin="0,4,0,0" Padding="8,0">
+                <TextBlock x:Name="MusicLaneBannerText"
+                           Text="No background music loaded"
+                           FontSize="11"
+                           Foreground="#818CF8"
+                           VerticalAlignment="Center" />
+              </Border>
+
+              <!-- Electric Cyan Playhead Needle -->
+              <Canvas Grid.Row="0" Grid.RowSpan="4" IsHitTestVisible="False">
+                <Border x:Name="PlayheadNeedle"
+                        Width="2"
+                        Height="214"
+                        Background="#38BDF8"
+                        Opacity="0.92"
+                        Canvas.Left="0"
+                        Canvas.Top="0" />
+              </Canvas>
+            </Grid>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

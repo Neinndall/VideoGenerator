@@ -1,3 +1,28 @@
+VideoGenerator - Patch Notes | v2.1.0.0
+
+MAJOR UPDATE
+This major release migrates VideoGenerator from WPF/MaterialDesign to Avalonia UI 11.2.5 with a redesigned Luxury Obsidian IDE interface inspired by PakForge, a brand-new metallic cyan-violet application icon, and a self-contained FFmpeg + NAudio preview engine while preserving 100% of production, WAD, Whisper, Event Mapping, and Render Video functionality.
+
+New Features
+  - UI / Full Avalonia 11.2.5 Migration & Obsidian IDE Layout: Migrated the entire desktop application from WPF/MaterialDesign to Avalonia UI 11.2.5 with a centralized Luxury Obsidian theme (`Styles/DarkTheme.axaml`), a default-collapsed left navigation rail (`Ctrl+B`), unified top header with live workspace counters, hero-card Settings sections, and a sleek global status bar.
+  - UI / Collapsible Engine Console: Replaced text controls in Dashboard's Engine Console with crisp vector icon buttons to clear logs or collapse/expand the console pane for extra Live HUD Preview space.
+  - Branding / New Application Icon: Designed a new metallic obsidian hexagonal play-prism icon with electric cyan and violet rim lighting (`Resources/img/logo.png` and multi-resolution `Resources/img/logo.ico`).
+  - Media / Self-Contained NAudio + FFmpeg Preview Engine: Replaced WPF `MediaPlayer`/`MediaElement` with native `AudioPlaybackService` (NAudio + NVorbis + FFmpeg fallback) for Dialogue Editor and `VideoPreviewPlayer` (FFmpeg frame streaming to Avalonia `WriteableBitmap` + synchronized NAudio output) for Render Video's Program Monitor with zero HWND airspace issues.
+
+Improvements
+  - Settings / Hero-Card Redesign: Upgraded General & Media, Processing, and Transcription tabs with full-width responsive layouts, hero icon tiles, descriptive subtitles, modern ToggleSwitches, and real-time WAD archive counter cards.
+  - Navigation / Global Keyboard Shortcuts: Preserved `Ctrl+B` (toggle sidebar), `Ctrl+1..6` (switch workspace), `Ctrl+F` (focus Dashboard search), and `Esc` (cancel active task).
+  - Skinlines / Data-Driven PBE Collections: Resolve newly named subcollections from official Riot skins.json skin names plus an existing skinlines.json family, using one reusable matching rule for all families instead of hardcoded theme names, skin IDs or champion lists. Only WAD assets belonging to the matched collection are eligible for its icon.
+
+Changes
+  - Removed WPF, MaterialDesignThemes, and WindowsAPICodePack dependencies; all file/folder pickers now use Avalonia `StorageProvider` and all modals use the custom Obsidian `ModernMessageBox`.
+
+Bug Fixes
+  - VideoService / Thread-Safe Binary Extraction: Made `_binaryInitializationGate` static so concurrent operations or parallel xUnit tests cannot collide while extracting embedded FFmpeg binaries.
+  - Event Mapping / K/DA FIRESTARTER: Fixed FirstEncounter3DKDAFirestarter incorrectly routing to champion:KDAFirestarter and displaying K D A as separate letters. It now uses skinline:K/DA FIRESTARTER and the correct brand spelling. For newly announced skin collections not yet indexed by skinlines.json, matching is based on the official Riot skin names and WAD-backed portraits of that exact collection (not older K/DA skins), preserving custom icon rules and without adding fictitious skinline IDs.
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
 VideoGenerator - Patch Notes | v2.0.0.1
 
 HOTFIX UPDATE
