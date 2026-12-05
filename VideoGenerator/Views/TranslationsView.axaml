@@ -10,9 +10,11 @@
                  Text="{Binding SearchQuery, Mode=TwoWay}"
                  Watermark="Search dictionary keys or translated values..."
                  Margin="0,0,10,0" />
-        <ComboBox Grid.Column="1"
+        <ComboBox x:Name="LanguageFilterBox"
+                  Grid.Column="1"
                   ItemsSource="{Binding AvailableLanguages}"
                   SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                  HorizontalAlignment="Stretch"
                   Margin="0,0,10,0" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
           <Button Classes="subtle" Content="+ Add Entry" Click="AddNew_Click" />

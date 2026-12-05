@@ -20,6 +20,7 @@ Changes
   - Removed WPF, MaterialDesignThemes, and WindowsAPICodePack dependencies; all file/folder pickers now use Avalonia `StorageProvider` and all modals use the custom Obsidian `ModernMessageBox`.
 
 Bug Fixes
+  - Translations / Language Filter Dropdown Sync: Fixed the language filter ComboBox in Translations Dictionary appearing blank on initial load when the default language was already set before `AvailableLanguages` finished populating, and stretched the dropdown to fill its column width.
   - VideoService / Thread-Safe Binary Extraction: Made `_binaryInitializationGate` static so concurrent operations or parallel xUnit tests cannot collide while extracting embedded FFmpeg binaries.
   - Event Mapping / K/DA FIRESTARTER: Fixed FirstEncounter3DKDAFirestarter incorrectly routing to champion:KDAFirestarter and displaying K D A as separate letters. It now uses skinline:K/DA FIRESTARTER and the correct brand spelling. For newly announced skin collections not yet indexed by skinlines.json, matching is based on the official Riot skin names and WAD-backed portraits of that exact collection (not older K/DA skins), preserving custom icon rules and without adding fictitious skinline IDs.
 

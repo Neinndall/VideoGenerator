@@ -17,6 +17,7 @@ namespace VideoGenerator.Views
         private readonly TranslationsModel _model = new();
         private readonly TranslationService _translationService;
         private readonly RuleManager _ruleManager;
+        private bool _suppressFilter;
 
         public TranslationsView(TranslationService translationService, RuleManager ruleManager)
         {
@@ -25,10 +26,9 @@ namespace VideoGenerator.Views
             _ruleManager = ruleManager;
             DataContext = _model;
 
-            _model.SelectedLanguage = AppSettings.Instance.DefaultDictionaryLanguage;
             _model.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(_model.SelectedLanguage) or nameof(_model.SearchQuery))
+                if (!_suppressFilter && e.PropertyName is nameof(_model.SelectedLanguage) or nameof(_model.SearchQuery))
                     ApplyFilter();
             };
 
@@ -49,30 +49,42 @@ namespace VideoGenerator.Views
                     return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(rawJson);
                 });
 
-                _model.AvailableLanguages.Clear();
-                _model.AvailableLanguages.Add("ALL");
-
-                if (data != null)
+                _suppressFilter = true;
+                try
                 {
-                    foreach (var langPair in data)
-                    {
-                        if (!_model.AvailableLanguages.Contains(langPair.Key))
-                            _model.AvailableLanguages.Add(langPair.Key);
+                    _model.SelectedLanguage = null;
+                    _model.AvailableLanguages.Clear();
+                    _model.AvailableLanguages.Add("ALL");
 
-                        foreach (var keyPair in langPair.Value)
+                    if (data != null)
+                    {
+                        foreach (var langPair in data)
                         {
-                            _model.AllEntries.Add(new TranslationEntry
+                            if (!_model.AvailableLanguages.Contains(langPair.Key))
+                                _model.AvailableLanguages.Add(langPair.Key);
+
+                            foreach (var keyPair in langPair.Value)
                             {
-                                Language = langPair.Key,
-                                Key = keyPair.Key,
-                                Value = keyPair.Value
-                            });
+                                _model.AllEntries.Add(new TranslationEntry
+                                {
+                                    Language = langPair.Key,
+                                    Key = keyPair.Key,
+                                    Value = keyPair.Value
+                                });
+                            }
                         }
                     }
+
+                    string defaultLang = AppSettings.Instance.DefaultDictionaryLanguage;
+                    string targetLang = _model.AvailableLanguages.Contains(defaultLang) ? defaultLang : "ALL";
+                    _model.SelectedLanguage = targetLang;
+                    LanguageFilterBox.SelectedItem = targetLang;
+                }
+                finally
+                {
+                    _suppressFilter = false;
                 }
 
-                string defaultLang = AppSettings.Instance.DefaultDictionaryLanguage;
-                _model.SelectedLanguage = _model.AvailableLanguages.Contains(defaultLang) ? defaultLang : "ALL";
                 ApplyFilter();
                 _model.StatusMessage = $"✓ Loaded {_model.AllEntries.Count} entries.";
             }
@@ -89,7 +101,7 @@ namespace VideoGenerator.Views
         private void ApplyFilter()
         {
             string query = _model.SearchQuery?.ToLowerInvariant() ?? string.Empty;
-            string lang = _model.SelectedLanguage;
+            string lang = _model.SelectedLanguage ?? "ALL";
 
             var filtered = _model.AllEntries.Where(e =>
                 (lang == "ALL" || e.Language == lang) &&
